@@ -1,0 +1,305 @@
+{
+ "items": [
+  {
+   "id": "R01",
+   "kind": "framing",
+   "weight": 3,
+   "text": "In classical physics secure position verification (localization of a remote party) is fundamentally impossible, because adversaries can in principle fully know and spoof the devices/signals."
+  },
+  {
+   "id": "R02",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Classical timing-based protocols can at best bound proximity (maximum distance) to a processing node, not certify its location."
+  },
+  {
+   "id": "R03",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Existing position-authentication approaches relying on cryptographic keys or trusted hardware fail if keys leak/are copied, hardware security is broken, or hardness assumptions fail."
+  },
+  {
+   "id": "R04",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Prior quantum position verification proposals had stringent requirements (e.g., low loss tolerance), unrealistic assumptions, or relied on trusted quantum hardware, preventing an unconditional demonstration."
+  },
+  {
+   "id": "R05",
+   "kind": "claim",
+   "weight": 3,
+   "text": "The paper develops and experimentally demonstrates a device-independent quantum position verification protocol whose security rests only on observed correlations from a loophole-free Bell test across a quantum network."
+  },
+  {
+   "id": "R06",
+   "kind": "claim",
+   "weight": 3,
+   "text": "The protocol is secure against adversaries with unlimited quantum computation and communication (limited only by causality) during a trial, provided their prior entanglement before each trial is limited."
+  },
+  {
+   "id": "R07",
+   "kind": "method",
+   "weight": 3,
+   "text": "A basic protocol is secure against adversaries with no prior entanglement; an extended protocol tolerates prior entanglement with average robustness of entanglement over the trials of an instance bounded by 8×10^-6."
+  },
+  {
+   "id": "R08",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Security derives from the impossibility of faster-than-light signaling and from constraints on the shareability (monogamy) of three-party non-signaling correlations."
+  },
+  {
+   "id": "R09",
+   "kind": "method",
+   "weight": 2,
+   "text": "Two verifiers A and B use time-of-flight ranging: they send challenge bits u_A and u_B at times s_A and s_B and accept responses up to latest times r_A and r_B."
+  },
+  {
+   "id": "R10",
+   "kind": "equation",
+   "weight": 2,
+   "text": "Target regions are set by four intervals: Δτ1=(r_A−s_A)/2, Δτ2=(r_B−s_B)/2, Δτ3=r_A−s_B, Δτ4=r_B−s_A, together with the speed of light c."
+  },
+  {
+   "id": "R11",
+   "kind": "method",
+   "weight": 1,
+   "text": "Δτ1 and Δτ2 define spheres of radius cΔτ1 and cΔτ2 around A and B; Δτ3 and Δτ4 define prolate ellipsoids with foci at A and B and major axis cΔτ3 and cΔτ4."
+  },
+  {
+   "id": "R12",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The single-prover target region is the intersection S_single = S(A,cΔτ1) ∩ S(B,cΔτ2) ∩ E(A,B,cΔτ3) ∩ E(A,B,cΔτ4)."
+  },
+  {
+   "id": "R13",
+   "kind": "claim",
+   "weight": 3,
+   "text": "With multiple colluding classical provers, a classical spoofing attack (each adversary computes locally after exchanging challenge bits) passes from the larger region S_multi = (S(A)∩E3) ∪ (S(B)∩E4) ⊇ S_single."
+  },
+  {
+   "id": "R14",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The classical multi-prover region includes the verifier positions themselves, so no classical protocol admits remote position verification."
+  },
+  {
+   "id": "R15",
+   "kind": "claim",
+   "weight": 3,
+   "text": "The quantum protocol's target region E equals the classical single-prover region S_single, and could in principle be made arbitrarily small with instantaneous processing and speed-of-light communication."
+  },
+  {
+   "id": "R16",
+   "kind": "method",
+   "weight": 3,
+   "text": "Verifier A holds an entangled photon source and a measurement station A'; it sends one photon of an entangled pair to the prover and keeps the other; verifier B needs no quantum capability."
+  },
+  {
+   "id": "R17",
+   "kind": "method",
+   "weight": 2,
+   "text": "The honest prover computes its measurement basis from f(u_A,u_B), measures its photon, and returns the outcome to both verifiers, who check timing and consistency (z_A = z_B)."
+  },
+  {
+   "id": "R18",
+   "kind": "method",
+   "weight": 2,
+   "text": "A' measures its photon in a basis chosen by a local random number generator, space-like separated from the target region E so no information about A' setting/outcome reaches E before the prover measures."
+  },
+  {
+   "id": "R19",
+   "kind": "method",
+   "weight": 1,
+   "text": "The target region can be specified in four dimensions including time, and has a periodic temporal structure because the experiment is a series of trials."
+  },
+  {
+   "id": "R20",
+   "kind": "method",
+   "weight": 3,
+   "text": "Per trial the verifiers compute a non-negative statistic W (an optimized Bell-like inequality) whose expectation is at most 1 for all considered adversaries but exceeds 1 for an honest prover in the target region."
+  },
+  {
+   "id": "R21",
+   "kind": "method",
+   "weight": 3,
+   "text": "The test statistic is the product P of trial-wise W values; the probability that P ≥ 1/δ for adversaries outside the target region is at most δ, valid even for non-i.i.d. adversary strategies."
+  },
+  {
+   "id": "R22",
+   "kind": "method",
+   "weight": 3,
+   "text": "The soundness (security) parameter is fixed in advance at δ = 2^-64, so an instance passes if P ≥ 2^64 (log2 P ≥ 64)."
+  },
+  {
+   "id": "R23",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "Security assumptions include secure classical computing, known verifier lab locations, physical security of the labs, and no or limited prior adversary entanglement."
+  },
+  {
+   "id": "R24",
+   "kind": "method",
+   "weight": 2,
+   "text": "The spacetime of a trial is divided into subregions bounded by s_A, s_B, r_A, r_B and verifier locations; these combine into two regions M_A and M_B so any general strategy reduces to two collaborating adversaries A_A and A_B."
+  },
+  {
+   "id": "R25",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Any adversary strategy without prior entanglement using the single allowed communication round cannot exceed, in expectation of W, a suitably modified three-party non-signaling strategy among A', A_A and A_B."
+  },
+  {
+   "id": "R26",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The non-signaling strategies can be restricted to ones symmetric in A_A and A_B, which forces the two-party marginals between A' and either adversary to be local realistic, whereas the honest prover violates local realism with A'."
+  },
+  {
+   "id": "R27",
+   "kind": "caveat",
+   "weight": 1,
+   "text": "The security analysis allows adversary control of the entangled source, so source emissions should be timed so the prover photon does not reach the prover location before B's challenge, to avoid contributing prior entanglement."
+  },
+  {
+   "id": "R28",
+   "kind": "method",
+   "weight": 3,
+   "text": "Verifier stations A and B are separated by 195.1(±0.3) m and the prover station is 92.8(±0.1) m from B, all approximately collinear, in a NIST building."
+  },
+  {
+   "id": "R29",
+   "kind": "method",
+   "weight": 2,
+   "text": "The source targets the polarization-entangled state ≈ 0.383|HH⟩ + 0.924|VV⟩, chosen by numerically maximizing Bell violation."
+  },
+  {
+   "id": "R30",
+   "kind": "method",
+   "weight": 1,
+   "text": "One photon is delayed locally in a fiber loop at A' while the other is sent to the prover through fiber."
+  },
+  {
+   "id": "R31",
+   "kind": "method",
+   "weight": 2,
+   "text": "Challenge bits travel on coaxial cables at about 86% of the speed of light and arrive at the prover within 3(±2) ns of each other."
+  },
+  {
+   "id": "R32",
+   "kind": "method",
+   "weight": 2,
+   "text": "The prover's setting bit is m_P = u_A XOR u_B, selecting polarization angle θ_P ∈ {6.7°, −29.5°} via a Pockels cell and polarizer."
+  },
+  {
+   "id": "R33",
+   "kind": "method",
+   "weight": 1,
+   "text": "A' measurement angle θ_A' is either −6.7° or 29.26°, chosen by a local RNG."
+  },
+  {
+   "id": "R34",
+   "kind": "method",
+   "weight": 1,
+   "text": "Detection uses superconducting nanowire single-photon detectors; the prover's click/no-click result is sent back to both verifiers over coaxial cable and time-tagged."
+  },
+  {
+   "id": "R35",
+   "kind": "method",
+   "weight": 2,
+   "text": "The system runs at about 250,000 trials per second, limited by the Pockels cell rate, with data recorded in 60 s chunks (about 15 million trials each)."
+  },
+  {
+   "id": "R36",
+   "kind": "result",
+   "weight": 2,
+   "text": "Measured system detection efficiency exceeded 81% at both A and the prover, enough to avoid any fair-sampling assumption; the protocol's efficiency threshold is 2/3, same as a two-party Bell test."
+  },
+  {
+   "id": "R37",
+   "kind": "method",
+   "weight": 2,
+   "text": "Day 1 (September 20, 2024, ~8 h) data tested the basic protocol; day 2 (October 7, 2024, ~7 h) data tested the extended protocol."
+  },
+  {
+   "id": "R38",
+   "kind": "method",
+   "weight": 2,
+   "text": "The targeted completeness was ε = 0.97725, corresponding to a Gaussian 2σ success probability."
+  },
+  {
+   "id": "R39",
+   "kind": "result",
+   "weight": 1,
+   "text": "The threshold robustness 8×10^-6 compares with ~2×10^-3 robustness per trial of the designed source state (accounting for ~1/350 pair-emission probability per trial) and 1 for a Bell state."
+  },
+  {
+   "id": "R40",
+   "kind": "method",
+   "weight": 2,
+   "text": "Each basic protocol instance needed 30 million trials (2 min of data) and each extended instance 60 million trials (4 min)."
+  },
+  {
+   "id": "R41",
+   "kind": "method",
+   "weight": 1,
+   "text": "Data were placed in blind storage; W was built from the first 10 min of detector-error-free data and updated before each instance using the preceding 10 min of error-free data to track drifts."
+  },
+  {
+   "id": "R42",
+   "kind": "result",
+   "weight": 3,
+   "text": "Of 232 basic-protocol instances on day 1, 224 passed (96.5%); of 103 extended-protocol instances on day 2, 102 passed (99.0%), consistent with expected completeness 0.97725."
+  },
+  {
+   "id": "R43",
+   "kind": "result",
+   "weight": 1,
+   "text": "In total 335 protocol instances were performed over two days."
+  },
+  {
+   "id": "R44",
+   "kind": "result",
+   "weight": 3,
+   "text": "The certified 3D target volume is 4.53(±0.05) times smaller than for a comparable classical protocol with identical latencies (quantum advantage QA)."
+  },
+  {
+   "id": "R45",
+   "kind": "result",
+   "weight": 2,
+   "text": "The quantum advantage in area is 4.02(±0.03) and in one-dimensional length is 4.48(±0.02) relative to the comparable classical protocol."
+  },
+  {
+   "id": "R46",
+   "kind": "result",
+   "weight": 3,
+   "text": "Compared to the ideal (zero-latency, necessarily non-remote) classical protocol whose 1D target is the segment between verifiers, the 1D localization advantage is 2.47(±0.02)."
+  },
+  {
+   "id": "R47",
+   "kind": "result",
+   "weight": 2,
+   "text": "Experimental latencies give Δτ1 ≈ 1.6(d_AB/2c), Δτ2 ≈ 1.2(d_AB/2c), Δτ3 ≈ Δτ4 ≈ 1.4(d_AB/c), versus ideal Δτ1=Δτ2=d_AB/2c and Δτ3=Δτ4=d_AB/c where QA would diverge (quantum region shrinks to a point)."
+  },
+  {
+   "id": "R48",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "The source emits pairs at a rate much higher than the trial rate; these unneeded pairs could be exploited by adversaries for prior entanglement and should be blocked in future."
+  },
+  {
+   "id": "R49",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "Excluding adversaries with more entanglement than the source prepares remains open; increasing challenge bit length and function complexity is a possible route, but its applicability to this protocol is unknown."
+  },
+  {
+   "id": "R50",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The authors claim the first complete demonstration of quantum position verification, establishing a new quantum-network primitive anchoring digital authentication to physical location, with future improvements via faster transmission, lower latency, higher trial rates/efficiency, and possibly untrusted remote sources making verifiers fully classical."
+  }
+ ],
+ "author": "queue"
+}

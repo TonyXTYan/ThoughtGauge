@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thoughtgauge"
+version = "0.1.0"
+description = "Estimate how much of an AI-assisted text came from the person: token ratios, surprisal/PMI, compression distance and rate-distortion over prompts."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "TonyXTYan" }]
+requires-python = ">=3.10"
+dependencies = []
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
+
+[project.optional-dependencies]
+ngram = ["numpy"]
+torch = ["torch", "transformers"]
+mlx = ["mlx-lm", "transformers"]
+plot = ["matplotlib"]
+pdf = ["pypdf"]
+dev = ["numpy", "pytest"]
+
+[project.scripts]
+thoughtgauge = "thoughtgauge.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/TonyXTYan/ThoughtGauge"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+thoughtgauge = ["data/*.txt"]

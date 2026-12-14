@@ -1,0 +1,167 @@
+# ThoughtGauge
+
+How much of an AI-assisted text came from the person, and how much from the model?
+
+**What "thought" means here.** The *thought* in a text is the input from the person that
+the model could not have supplied on its own. No method in this package measures thought
+directly. Each one estimates that input a different way, with its own blind spots, and the
+honest reading is to run several and see where they agree.
+
+| command | estimates | needs | fails when |
+|---|---|---|---|
+| `ratio` | typed input (raw, loose, strict tiers) against output tokens, also as compressed "prose-equivalent" tokens | stdlib | one sentence carrying the key idea counts the same as "make it blue" |
+| `ncd` | normalised compression distance: is the reply closer to your words than to another session's? | stdlib | short prompts against long replies all sit near 1 |
+| `ngram` | character n-gram surprisal of the reply with and without your prompt: PMI, KL | numpy | sees spelling and shared words, not meaning |
+| `pmi` | the same with a real language model: surprisal, PMI, net PMI against a wrong-prompt control, KL | torch or mlx-lm, a small local model | the level moves several-fold between model sizes; rankings move much less |
+| `rmd` | R_M(D): the shortest brief from which model M rebuilds the text to distortion D | stdlib + an LLM (local or API) | the model may have memorised the text; the judge may be noisy (validate it) |
+
+The first four work on agent transcripts (Claude Code, Codex): one row per user turn.
+`rmd` works on finished documents: papers, drafts, talk scripts.
+
+## Install
+
+```
+pip install "thoughtgauge @ git+https://github.com/TonyXTYan/ThoughtGauge"
+pip install "thoughtgauge[ngram,plot,pdf] @ git+https://github.com/TonyXTYan/ThoughtGauge"   # optional extras
+```
+
+Python 3.10+. Extras: `ngram` (numpy), `torch` (torch + transformers), `mlx` (mlx-lm, Apple silicon),
+`plot` (matplotlib), `pdf` (pypdf).
+
+## Quick start on your own sessions
+
+```
+# 1. transcripts -> scoring set (one turn per line, with a wrong-prompt control from another session)
+thoughtgauge extract ~/.claude/projects/<project>/ --out turns.jsonl
+
+# 2. ratios per session
+thoughtgauge ratio ~/.claude/projects/<project>/ --out ratios.json
+
+# 3. per-turn information measures
+thoughtgauge ncd   --data turns.jsonl --out ncd.jsonl
+thoughtgauge ngram --data turns.jsonl --out ngram.jsonl
+thoughtgauge pmi   --backend torch --model Qwen/Qwen3-0.6B-Base --data turns.jsonl --out pmi_q06.jsonl
+```
+
+`extract` replaces things that look like keys, tokens, passwords, private IP addresses and
+email addresses with `[REDACTED ...]`, but it cannot know what else in your sessions is
+private. **Keep `turns.jsonl` and every score file out of public repositories**; a private
+`data_` repository next to this one works well.
+
+Try it first on the made-up sessions in `examples/logs/`; their replies are short, so add
+`--min-reply 100` to `extract`. The outputs are in `examples/`.
+
+### Small local models (LM Studio)
+
+Everything runs on a laptop.
+
+- `pmi --backend mlx` loads models already downloaded by LM Studio (`~/.lmstudio/models`,
+  or `--store`), offline. `--model` is an alias from `pmi.MLX_MODELS` or a folder name.
+  Run two or more sizes (for example a 0.6B base model and a 4B-8B model) for error bars.
+- `rmd` talks to LM Studio's server: Developer > start server, load a decoder and a judge
+  with 32k context, then
+
+```
+thoughtgauge rmd run 2612.03009 mypaper.pdf draft.tex --out runs/local \
+    --decoder lmstudio:qwen3-8b --judge lmstudio:qwen3-14b --workers 1
+thoughtgauge rmd report --out runs/local
+```
+
+Use model names as `curl localhost:1234/v1/models` lists them. Other backends:
+`openai:MODEL@URL` (Ollama, vLLM, llama.cpp), `anthropic:MODEL`, `queue` (an agent answers
+job files), `mock` (plumbing tests). Every model answer is cached, so a killed run resumes.
+
+## The measures
+
+**Ratios.** Input tiers per user turn: *raw* (everything), *loose* (pasted code, logs, quotes
+and URLs removed; commands and bare acknowledgements count zero), *strict* (loose turns
+that add at least four new content words or correct the model). Output tiers: *visible*
+replies and, for Claude Code, the *final* text that survives in files (replayed Write/Edit
+calls). Both sides are also given in prose-equivalent tokens: lzma bits after a fixed
+background text divided by the bits per token of ordinary prose, which discounts
+repetition and boilerplate.
+
+**Surprisal and PMI** (`ngram`, `pmi`). With context c, your prompt p, reply r and a prompt
+p~ from another session, a frozen model q gives S(r|c,p), S(r|c), S(r|c,p~) and
+S(p|c). PMI = S(r|c) - S(r|c,p) is how many bits of the reply your prompt explains;
+net PMI = S(r|c,p~) - S(r|c,p) is what your words did beyond any user turn;
+KL summed over the reply estimates the same quantity with less variance.
+"Transfer" = PMI / S(p|c) is bits of reply explained per bit you supplied.
+
+**NCD.** (C(xy) - min(C(x), C(y))) / max(C(x), C(y)) with lzma after the background;
+`ncd_gain` = NCD to the control prompt minus NCD to yours.
+
+**R_M(D).** For one document: build a frozen 50-item rubric; write briefs of k = 0 (title
+only), 10, 20, 50, 100, 200, 500 and 1000 words; have model M rebuild the document from each
+brief three times; have a blind judge grade each rebuild against the rubric;
+d = 1 - weighted rubric recall. R_M(D) is the brief length at which d falls to D,
+interpolated in log-words, reported at D = 0.4, 0.2 and 0.1, also in bits.
+It is the most direct of the five, because it asks how much has to be said for the model to
+produce the text, but it is also the most expensive. The prompts are written for physics
+papers and frozen (their hash is stored with every run).
+
+Validate a small judge before trusting a local curve: `thoughtgauge rmd validate` re-grades
+already-graded rebuilds (any `papers/<slug>` folder from an earlier run, for example one
+judged by a frontier model) and reports agreement, Cohen's kappa and the d(k) curve under each
+judge. In the reference run, a frontier judge re-grading with this prompt reached kappa 0.90
+and r = 0.997 on per-paper d(k) curves; judge for yourself how close a local judge must come.
+
+## Example: R_M(D) for eleven arXiv papers
+
+`examples/rmd_arxiv_reference/` holds the results of a reference run (Dec 2026, a frontier model
+as author, decoder and judge through the `queue` backend): rubrics, per-paper curves and
+`rmd_bench_curves.png`. The paper texts and rebuilds are not included, because the papers'
+licences do not all allow redistribution; rerun with the arXiv ids to reproduce.
+
+| paper | words | R(0.4) | R(0.2) | R(0.1) | d at k=0 |
+|---|---|---|---|---|---|
+| 2411.08356 (2024), Bell test proposal with helium atoms | 4806 | 75 | 249 | 370 | 0.57 |
+| 2502.12392 (2025), Bell correlations of metastable helium | 3117 | 16 | 140 | 273 | 0.55 |
+| 2507.21211, nanoparticle Schrödinger cats | 4881 | 80 | 273 | 495 | 0.98 |
+| 2601.16892, position verification with loophole-free Bell | 5298 | 81 | 174 | 358 | 0.85 |
+| 2606.08870, Th-229 nuclear clock | 3457 | 134 | 304 | 449 | 0.87 |
+| 2607.05193, first exosatellite | 6094 | 114 | 296 | 458 | 0.96 |
+| 2607.20366, X(2370) glueball | 2985 | 112 | 250 | 365 | 0.89 |
+| 2611.36053, Bell test over 10.2 km free space | 2249 | 105 | 250 | 370 | 0.75 |
+| 2612.03009, squeezed light from collective emission | 5153 | 29 | 187 | 338 | 0.95 |
+| 2612.07575, QSDC with squeezed light | 5281 | 80 | 216 | 374 | 0.94 |
+| 2612.08212, interaction-protected entanglement | 5481 | 44 | 166 | 314 | 1.00 |
+
+R in words of brief. A paper of 2,000-6,000 words needed a brief of 270-500 words (about 6-17% of
+its length) for the rebuild to recover 90% of the rubric.
+
+**Memorisation.** The two papers published before the model's training cutoff start at
+d ≈ 0.56 from the title alone; everything newer starts at 0.75-1.00. For such papers R_M(D)
+partly measures what the model remembers, not what the authors contributed. Compare drafts
+and papers newer than the model.
+
+## Lasting vs expiring
+
+- Lasting: compare your input with the output on several measures at once; use a
+  wrong-prompt control; rate-distortion over prompts as the most direct measure of what a
+  brief contributes; blind rubric grading; validate the judge before trusting a curve.
+- Expiring (Dec 2026): the model names and LM Studio folder names in `pmi.MLX_MODELS` and
+  the defaults; the claim that 8-14B models are enough to judge; the prose calibration
+  constant (10.89 bits per token; recompute with `text.calibrate`).
+
+## Caveats
+
+- Rule-based tiers and regexes are tuned on English chat with coding agents.
+- d in R_M(D) is rubric recall only: extra wrong claims in a rebuild are counted separately
+  (`wrong`), not in d.
+- `ncd` is a clean re-implementation; the first audit's NCD script was not kept.
+- The compression background (`src/thoughtgauge/data/background_gpl3.txt`) is the GPL-3
+  licence text, used only as fixed data so short texts compress sensibly. Its licence
+  allows verbatim copies; it does not apply to this package's code.
+
+## Contributing
+
+Issues and pull requests are welcome: new transcript readers (other agents and chat
+exports), new measures, judge validations for other models. Please never commit real
+transcripts; add made-up examples like those in `examples/`.
+
+`pip install -e ".[dev]" && pytest -q tests`
+
+## Licence
+
+MIT, see `LICENSE`.

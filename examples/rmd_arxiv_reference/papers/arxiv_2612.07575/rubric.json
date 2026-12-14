@@ -1,0 +1,305 @@
+{
+ "items": [
+  {
+   "id": "R01",
+   "kind": "framing",
+   "weight": 2,
+   "text": "QKD first establishes secret keys that are then used to encrypt data, whereas quantum secure direct communication (QSDC) transmits the message itself securely without cryptographic keys."
+  },
+  {
+   "id": "R02",
+   "kind": "framing",
+   "weight": 2,
+   "text": "QSDC can in principle cut post-processing overhead by avoiding reconciliation, privacy amplification and long-term key management."
+  },
+  {
+   "id": "R03",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Existing QSDC implementations rely on two-way communication, eavesdropping detection and secrecy-capacity-based security analysis, giving low rates, and some need quantum memories."
+  },
+  {
+   "id": "R04",
+   "kind": "claim",
+   "weight": 3,
+   "text": "The proposed architecture gets security from physical-layer suppression of information leakage: Gaussian-modulated squeezed states give zero information to a passive eavesdropper, so no eavesdropping detection or secrecy-generation step is needed."
+  },
+  {
+   "id": "R05",
+   "kind": "claim",
+   "weight": 3,
+   "text": "The protocol uses only one-way quantum and one-way classical communication."
+  },
+  {
+   "id": "R06",
+   "kind": "method",
+   "weight": 3,
+   "text": "Bob prepares a (assumed pure) single-mode squeezed state and adds a zero-mean Gaussian modulation of variance V_mod to the squeezed quadrature q so that V_sqz + V_mod = 1, i.e. the modulated quadrature looks like vacuum (shot-noise units, hbar = 2)."
+  },
+  {
+   "id": "R07",
+   "kind": "method",
+   "weight": 2,
+   "text": "The state goes to Alice through a pure-loss (passive) channel of transmissivity eta, with Eve receiving the complementary output, equivalent to a beamsplitter mixing with a vacuum ancilla."
+  },
+  {
+   "id": "R08",
+   "kind": "method",
+   "weight": 2,
+   "text": "Alice measures the modulated quadrature (homodyne or direct detection) and partially verifies security locally by checking that her measured variance equals shot noise."
+  },
+  {
+   "id": "R09",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The protocol is parameterised by the two-mode squeezing r of the entanglement-based picture, with V_sqz = e^{-4r} in the prepare-and-measure picture."
+  },
+  {
+   "id": "R10",
+   "kind": "equation",
+   "weight": 3,
+   "text": "Zero-leakage covariance relations: V(qA,qA) = V(qE,qE) = 1, V(qA,qE) = 0 and V(qB,qA) = sqrt(eta * 2 sinh 2r), so Alice is correlated with Bob but not with Eve."
+  },
+  {
+   "id": "R11",
+   "kind": "equation",
+   "weight": 3,
+   "text": "The Alice-Bob Gaussian mutual information is I(B:A) = -(1/2) log2[1 - eta(1 - e^{-4r})], which upper-bounds the communication rate."
+  },
+  {
+   "id": "R12",
+   "kind": "method",
+   "weight": 2,
+   "text": "Continuous outcomes are discretised by sign binning (positive -> 0, negative -> 1), producing an effective binary symmetric channel."
+  },
+  {
+   "id": "R13",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The Alice-Bob bit-error rate after sign binning is e_C = (1/pi) arccos sqrt(eta(1 - e^{-4r}))."
+  },
+  {
+   "id": "R14",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The binary-channel capacity is C_B = 1 - H(e_C), with H the binary entropy."
+  },
+  {
+   "id": "R15",
+   "kind": "method",
+   "weight": 3,
+   "text": "Alice splits her bit string into blocks of length n and her message into m-bit sub-words, FEC-encodes each into a codeword of length n_c = m/R_FEC <= n, finds indices Z_k where her block bits equal the codeword, broadcasts Z_k on an authenticated public channel, and discards the other bits."
+  },
+  {
+   "id": "R16",
+   "kind": "method",
+   "weight": 2,
+   "text": "Bob applies Z_k to his own bit block to obtain the codeword corrupted by a binary symmetric channel with flip probability e_C, then error-corrects and decodes it."
+  },
+  {
+   "id": "R17",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Eve applying the same public indices to her record obtains a sequence uncorrelated with Alice's codeword and so learns nothing about the message."
+  },
+  {
+   "id": "R18",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The effective rate is R_eff = m/n, upper-bounded by the FEC code rate."
+  },
+  {
+   "id": "R19",
+   "kind": "method",
+   "weight": 2,
+   "text": "Squeezed vacuum at 1550 nm is made by a below-threshold bow-tie optical parametric amplifier with a PPKTP crystal, pumped at 775 nm from second-harmonic generation."
+  },
+  {
+   "id": "R20",
+   "kind": "method",
+   "weight": 2,
+   "text": "The modulation is a coherent field phase-modulated by an EOM driven with zero-mean Gaussian noise over 0.5-5 MHz, combined with the squeezed vacuum on a 98:2 beam splitter, with the relative phase locked to the squeezed quadrature."
+  },
+  {
+   "id": "R21",
+   "kind": "method",
+   "weight": 2,
+   "text": "The variable passive channel is a half-wave plate plus polarising beam splitter, whose two outputs go to separate balanced homodyne detectors for Alice and Eve."
+  },
+  {
+   "id": "R22",
+   "kind": "method",
+   "weight": 1,
+   "text": "Bob's record is a recorded copy of the Gaussian modulation waveform, aligned with Alice's and Eve's records by cross-correlation."
+  },
+  {
+   "id": "R23",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "The quoted channel loss counts only the variable attenuation; preparation, propagation and detection losses are absorbed into the characterised squeezing and covariances."
+  },
+  {
+   "id": "R24",
+   "kind": "method",
+   "weight": 1,
+   "text": "Detector electronic noise is more than 20 dB below shot noise in the measurement band."
+  },
+  {
+   "id": "R25",
+   "kind": "method",
+   "weight": 2,
+   "text": "Transmissivity is inferred from data: a gain G is calibrated at eta = 1 and then eta = [V(XA,XB)/(G V(XB,XB))]^2."
+  },
+  {
+   "id": "R26",
+   "kind": "method",
+   "weight": 2,
+   "text": "Repetition-code analysis uses N = 40 x 10^6 samples per data set filtered to a 1.5-2.5 MHz analysis band."
+  },
+  {
+   "id": "R27",
+   "kind": "result",
+   "weight": 2,
+   "text": "Measured I(B:A) and C_B closely follow theoretical curves (computed for 6 dB squeezing) across the loss range."
+  },
+  {
+   "id": "R28",
+   "kind": "equation",
+   "weight": 2,
+   "text": "For high squeezing (r >> 1) I(B:A) tends to -(1/2) log2(1 - eta), one half of the repeaterless bound -log2(1 - eta)."
+  },
+  {
+   "id": "R29",
+   "kind": "method",
+   "weight": 2,
+   "text": "Repetition code length is set so the logical error rate is below 10^-9, and block size n is set so the probability of too few 0s or 1s to build a codeword is epsilon <= 10^-9 (robustness condition)."
+  },
+  {
+   "id": "R30",
+   "kind": "equation",
+   "weight": 2,
+   "text": "For the repetition code m = 1, robustness requires n of about 2 n_c, so R_eff is approximately R_FEC/2."
+  },
+  {
+   "id": "R31",
+   "kind": "result",
+   "weight": 2,
+   "text": "The repetition-code effective rate decreases as channel loss increases, because error-correction overhead grows."
+  },
+  {
+   "id": "R32",
+   "kind": "result",
+   "weight": 3,
+   "text": "The measured Alice-Eve binary-channel capacity stays below 10^-7 bits per channel use (about 10^-8 in Fig. 3) across all losses, i.e. at most about 1 bit leaked per block."
+  },
+  {
+   "id": "R33",
+   "kind": "result",
+   "weight": 3,
+   "text": "At 27.1 dB loss the Alice-Bob binary capacity is 4.25 x 10^-4 bits per channel use while Alice-Eve is below 10^-10 bits per channel use."
+  },
+  {
+   "id": "R34",
+   "kind": "result",
+   "weight": 2,
+   "text": "At 27.1 dB each message bit uses a repetition codeword of length n_c = 65519 and data blocks of n = 133268."
+  },
+  {
+   "id": "R35",
+   "kind": "result",
+   "weight": 3,
+   "text": "At 27.1 dB the effective rate is R_eff = 7.5 x 10^-6 bits per channel use."
+  },
+  {
+   "id": "R36",
+   "kind": "result",
+   "weight": 2,
+   "text": "After decoding at 27.1 dB the Alice-Bob logical error rate is zero (below 10^-9) while Alice-Eve stays near 0.5."
+  },
+  {
+   "id": "R37",
+   "kind": "result",
+   "weight": 2,
+   "text": "A 308-bit test message ('The quick brown fox jumps over the lazy dog.') is sent at 27.1 dB; Bob recovers it error-free and Eve gets a random sequence."
+  },
+  {
+   "id": "R38",
+   "kind": "result",
+   "weight": 1,
+   "text": "Simulations show postselection could raise the rate by up to 20%."
+  },
+  {
+   "id": "R39",
+   "kind": "result",
+   "weight": 3,
+   "text": "With a low-rate rate-adaptive Raptor code at 10.0 dB loss the rate is 0.052 bits per channel use, about 91% of I(B:A) (0.0569), with all 10^7 message bits decoded without error."
+  },
+  {
+   "id": "R40",
+   "kind": "method",
+   "weight": 1,
+   "text": "Raptor data: sampled at 20.8 MS/s, 155 records of 5 x 10^6 samples, 1.5-4.1 MHz sideband IQ-demodulated at 2.8 MHz and down-sampled by 8."
+  },
+  {
+   "id": "R41",
+   "kind": "method",
+   "weight": 1,
+   "text": "Raptor scheme uses 8-dimensional reconciliation to a Bi-AWGN channel, QRNG-shuffled indices, 19936-bit blocks plus 64-bit CRC, a first attempt at 94% efficiency with extra parity on failure, using 1.92 x 10^8 channel uses."
+  },
+  {
+   "id": "R42",
+   "kind": "claim",
+   "weight": 3,
+   "text": "27.1 dB is the highest channel loss for any experimental QSDC, exceeding the previous record of 15.8 dB."
+  },
+  {
+   "id": "R43",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "The maximum loss tested was set by the splitting ratio of the variable-loss channel, not by a fundamental limit of the protocol."
+  },
+  {
+   "id": "R44",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The direct-communication rates exceed finite-size secret-key rates of equivalent CV-QKD protocols under the same conditions (N = 40 x 10^6, 6.2 dB squeezing, passive channel); a comparison with N = 10^10 and optimised squeezing is also shown."
+  },
+  {
+   "id": "R45",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The all-Gaussian scheme needs no single-photon sources or detectors, entangled sources or quantum memories, and is compatible with local-oscillator-free direct detection."
+  },
+  {
+   "id": "R46",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Because parameter estimation is local and error correction forward-only, no side-channel leakage occurs, so privacy amplification and its smooth min-entropy finite-size penalties are avoided."
+  },
+  {
+   "id": "R47",
+   "kind": "caveat",
+   "weight": 3,
+   "text": "Security rests on the passive-channel assumption; security against general active attacks is an open problem, though intercept-resend could be detected by random basis switching."
+  },
+  {
+   "id": "R48",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The scheme suits free-space and satellite links, e.g. a satellite with squeezed sources sending to ground receivers that then broadcast securely back."
+  },
+  {
+   "id": "R49",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "Reaching over 90% efficiency with Raptor codes needs two-way classical communication for extra parity, whereas the repetition code is inefficient but simple, fast and rate-adaptive; the choice trades efficiency against latency and complexity."
+  },
+  {
+   "id": "R50",
+   "kind": "result",
+   "weight": 1,
+   "text": "The conclusion states that at 27.1 dB the logical error rate is below 10^-9 and fewer than 1 bit in 10^10 is leaked to an attacker."
+  }
+ ],
+ "author": "queue"
+}

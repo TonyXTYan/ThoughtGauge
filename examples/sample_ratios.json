@@ -1,0 +1,78 @@
+{
+ "b0000000-0000-4000-8000-000000000002": {
+  "turns": {
+   "strict": 2,
+   "loose_only": 1
+  },
+  "input": {
+   "raw_tok": 58,
+   "loose_tok": 58,
+   "strict_tok": 55,
+   "loose_prose_tok": [
+    76,
+    76
+   ]
+  },
+  "output": {
+   "visible_tok": 172,
+   "visible_prose_tok": [
+    241,
+    241
+   ],
+   "final_tok": 81,
+   "final_prose_tok": [
+    123,
+    123
+   ],
+   "files": 1
+  },
+  "ratio": {
+   "visible_tok/raw_tok": 2.97,
+   "visible_tok/loose_tok": 2.97,
+   "visible_tok/strict_tok": 3.13,
+   "final_tok/raw_tok": 1.4,
+   "final_tok/loose_tok": 1.4,
+   "final_tok/strict_tok": 1.47,
+   "visible_prose_tok/loose_prose_tok": 3.17,
+   "final_prose_tok/loose_prose_tok": 1.62
+  }
+ },
+ "a0000000-0000-4000-8000-000000000001": {
+  "turns": {
+   "strict": 2,
+   "ack": 1
+  },
+  "input": {
+   "raw_tok": 132,
+   "loose_tok": 132,
+   "strict_tok": 132,
+   "loose_prose_tok": [
+    173,
+    173
+   ]
+  },
+  "output": {
+   "visible_tok": 272,
+   "visible_prose_tok": [
+    358,
+    358
+   ],
+   "final_tok": 152,
+   "final_prose_tok": [
+    215,
+    215
+   ],
+   "files": 1
+  },
+  "ratio": {
+   "visible_tok/raw_tok": 2.06,
+   "visible_tok/loose_tok": 2.06,
+   "visible_tok/strict_tok": 2.06,
+   "final_tok/raw_tok": 1.15,
+   "final_tok/loose_tok": 1.15,
+   "final_tok/strict_tok": 1.15,
+   "visible_prose_tok/loose_prose_tok": 2.07,
+   "final_prose_tok/loose_prose_tok": 1.24
+  }
+ }
+}

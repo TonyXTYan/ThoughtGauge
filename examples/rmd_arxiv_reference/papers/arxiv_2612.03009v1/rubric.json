@@ -1,0 +1,305 @@
+{
+ "items": [
+  {
+   "id": "R01",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Prior work on collective emission focuses on the emitters' (matter) state; the quantum state of the emitted light is much less studied, and the paper asks when collective emission yields non-classical (squeezed) light."
+  },
+  {
+   "id": "R02",
+   "kind": "method",
+   "weight": 3,
+   "text": "System: N identical two-level emitters coupled to a single-mode lossy cavity, comparing one-photon (alpha=1) and two-photon (alpha=2) Tavis-Cummings couplings."
+  },
+  {
+   "id": "R03",
+   "kind": "equation",
+   "weight": 3,
+   "text": "Hamiltonian in RWA: H_alpha = Delta_alpha a^dag a + g_alpha (a^alpha J_+ + a^dag^alpha J_-), with detuning Delta_alpha = omega_c - omega_a/alpha."
+  },
+  {
+   "id": "R04",
+   "kind": "method",
+   "weight": 1,
+   "text": "Resonance conditions are omega_a = omega_c for one-photon and omega_a = 2 omega_c for two-photon coupling."
+  },
+  {
+   "id": "R05",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The coupling is scaled as g_alpha = g/N^(alpha/2), with g the collective coupling, to keep the interaction energy finite and comparable between models."
+  },
+  {
+   "id": "R06",
+   "kind": "method",
+   "weight": 2,
+   "text": "The only dissipation is cavity photon loss at rate kappa (Lindblad jump operator a); emitter decay and dephasing are not included."
+  },
+  {
+   "id": "R07",
+   "kind": "method",
+   "weight": 2,
+   "text": "In the bad-cavity regime (kappa >> g) the cavity is adiabatically eliminated (Schrieffer-Wolff), giving a spin-only master equation with a dispersive chi_alpha J_+J_- term and collective decay Gamma_alpha D[J_-]."
+  },
+  {
+   "id": "R08",
+   "kind": "equation",
+   "weight": 2,
+   "text": "Gamma_alpha = 4 g_alpha^2 kappa/(kappa^2 + 4 Delta_alpha^2) and chi_alpha = -4 g_alpha^2 Delta_alpha/(kappa^2 + 4 Delta_alpha^2)."
+  },
+  {
+   "id": "R09",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Both couplings give the same form of collective spin decay at this order; the difference lies entirely in how the field is reconstructed from the spin."
+  },
+  {
+   "id": "R10",
+   "kind": "method",
+   "weight": 1,
+   "text": "The good-cavity (coherent-exchange) regime kappa <~ g is also studied, where emitter-photon correlations contribute to field statistics."
+  },
+  {
+   "id": "R11",
+   "kind": "equation",
+   "weight": 2,
+   "text": "Squeezing measure: quadrature X_phi = (a e^{-i phi} + a^dag e^{i phi})/2 and V_min(t) = min_phi Var(X_phi) - 1/2, with V_min < 0 meaning squeezing below the SQL; a global V_min is the minimum over time."
+  },
+  {
+   "id": "R12",
+   "kind": "equation",
+   "weight": 1,
+   "text": "Var(X_phi) = 1/2 + <a^dag a> - |<a>|^2 + Re[e^{-2i phi}(<a^2> - <a>^2)], so non-zero field coherences are necessary for squeezing."
+  },
+  {
+   "id": "R13",
+   "kind": "claim",
+   "weight": 3,
+   "text": "The excitation number n_exc = a^dag a + alpha J_z is conserved and the dissipator D[a] is phase invariant, so the Liouvillian has a weak U(1) symmetry."
+  },
+  {
+   "id": "R14",
+   "kind": "claim",
+   "weight": 3,
+   "text": "No-go result: any U(1)-symmetric initial state (e.g. cavity vacuum with a J_z-diagonal spin state, including the fully inverted superradiant state) keeps <a^m> = 0 and gives Var(X_phi) = 1/2 + <a^dag a> >= 1/2, so no quadrature squeezing for any g or alpha."
+  },
+  {
+   "id": "R15",
+   "kind": "claim",
+   "weight": 3,
+   "text": "Squeezed light requires breaking the U(1) symmetry, e.g. an initial spin state with finite transverse coherence <J_-> != 0; the light inherits this macroscopic coherence as its resource."
+  },
+  {
+   "id": "R16",
+   "kind": "method",
+   "weight": 2,
+   "text": "Main initial state: cavity vacuum times a coherent spin state along +x, with <J_x> = N/2, <J_z> = 0 and |<J_->| = N/2 (maximal transverse coherence)."
+  },
+  {
+   "id": "R17",
+   "kind": "method",
+   "weight": 2,
+   "text": "Full quantum simulations in the permutation-symmetric J = N/2 sector with truncated Fock space are compared with the effective spin-only model and analytics from adiabatic elimination plus second-order cumulant expansion."
+  },
+  {
+   "id": "R18",
+   "kind": "result",
+   "weight": 1,
+   "text": "Fig. 2 uses N = 10, kappa/g = 20 (g/kappa = 0.05) and zero detuning; effective and analytical models agree with full quantum results apart from initial transients."
+  },
+  {
+   "id": "R19",
+   "kind": "result",
+   "weight": 2,
+   "text": "In the bad cavity, <J_z> decreases from 0 to negative values, the photon number has a transient maximum, and the variance minimum occurs near the photon-number maximum."
+  },
+  {
+   "id": "R20",
+   "kind": "result",
+   "weight": 2,
+   "text": "In the bad-cavity regime one-photon coupling yields only weak squeezing whereas two-photon coupling gives a pronounced variance reduction below the SQL."
+  },
+  {
+   "id": "R21",
+   "kind": "method",
+   "weight": 2,
+   "text": "Mean-field cavity Hamiltonian: for alpha=1 the spin coherence acts as a classical drive (displacement only), while for alpha=2 it acts as a parametric drive generating <a^2>."
+  },
+  {
+   "id": "R22",
+   "kind": "equation",
+   "weight": 3,
+   "text": "One-photon bad-cavity result: V_min^(1) = (2 g_1/kappa)^2 [<J_+J_->_c - |<J_-^2>_c|] + O(kappa^-4), with connected correlators."
+  },
+  {
+   "id": "R23",
+   "kind": "claim",
+   "weight": 2,
+   "text": "One-photon squeezing is carried entirely by beyond-mean-field connected spin fluctuations, with transfer efficiency (2 g_1/kappa)^2."
+  },
+  {
+   "id": "R24",
+   "kind": "result",
+   "weight": 2,
+   "text": "For the equatorial initial coherent state the two correlators each equal N/4 at t = 0 and cancel, so one-photon squeezing is generated dynamically by correlations built during the decay."
+  },
+  {
+   "id": "R25",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Via a spin-squeezing inequality, in the bad-cavity limit one-photon field squeezing occurs if and only if the radiating collective dipole is itself spin-squeezed."
+  },
+  {
+   "id": "R26",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The two-photon model has an additional weak Z2 parity symmetry (a -> -a), so for a vacuum (parity-symmetric) field all odd moments vanish and <a> = 0 for any spin state."
+  },
+  {
+   "id": "R27",
+   "kind": "equation",
+   "weight": 1,
+   "text": "For two-photon coupling the measure reduces to V_min^(2) = <a^dag a> - |<a^2>|."
+  },
+  {
+   "id": "R28",
+   "kind": "equation",
+   "weight": 3,
+   "text": "Two-photon bad-cavity result: V_min^(2) = -(1/2) eta/(1+eta) with effective pump eta = (4 g_2/kappa)|<J_->|."
+  },
+  {
+   "id": "R29",
+   "kind": "claim",
+   "weight": 3,
+   "text": "This is the below-threshold variance of a degenerate parametric amplifier pumped by the macroscopic spin coherence; the cavity acts as a transient parametric amplifier and the slaved field is a squeezed thermal state."
+  },
+  {
+   "id": "R30",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Two-photon squeezing is linear in g_2/kappa and depends only on the mean transverse coherence, following a one-parameter law in which N, kappa and orientation enter only through eta."
+  },
+  {
+   "id": "R31",
+   "kind": "result",
+   "weight": 2,
+   "text": "The two-photon variance is bounded by -1/4, analogous to the 3 dB steady-state limit of a below-threshold parametric amplifier."
+  },
+  {
+   "id": "R32",
+   "kind": "result",
+   "weight": 2,
+   "text": "Fig. 3: for N = 1, 5, 10, 50, one-photon squeezing is suppressed with increasing kappa/g, scaling as (g/kappa)^2."
+  },
+  {
+   "id": "R33",
+   "kind": "equation",
+   "weight": 3,
+   "text": "For the +J_x state eta = 2g/kappa independent of N, giving V_min^(2) = -g/(kappa + 2g) for all N."
+  },
+  {
+   "id": "R34",
+   "kind": "result",
+   "weight": 2,
+   "text": "The two-photon minimum approaches -1/4 as kappa/g -> 2 from above (threshold); below kappa/g = 2 the slaved cavity is above threshold and the full dynamics is required."
+  },
+  {
+   "id": "R35",
+   "kind": "equation",
+   "weight": 1,
+   "text": "Squeezing duration is defined as Delta t_sq = integral over t of Theta[-V_min(t)]."
+  },
+  {
+   "id": "R36",
+   "kind": "result",
+   "weight": 2,
+   "text": "In the bad cavity (kappa/g = 20) the one-photon squeezing is weak and its squeezing window shrinks with increasing N."
+  },
+  {
+   "id": "R37",
+   "kind": "result",
+   "weight": 3,
+   "text": "Two-photon squeezing depth is independent of N (plateau) and the normalized duration g_2 Delta t_sq is approximately N-independent."
+  },
+  {
+   "id": "R38",
+   "kind": "claim",
+   "weight": 1,
+   "text": "Under the collective scaling the mean-field spin dynamics in rescaled time g_2 t is self-similar, with <J_z>/N depending only on kappa/g."
+  },
+  {
+   "id": "R39",
+   "kind": "result",
+   "weight": 2,
+   "text": "In the good-cavity regime (kappa/g = 1) squeezing grows with N for both models, much more strongly for two-photon coupling."
+  },
+  {
+   "id": "R40",
+   "kind": "claim",
+   "weight": 2,
+   "text": "In the bad cavity the averaged spin state stays separable and squeezing comes from connected but not necessarily entangled fluctuations; in the good cavity spin-cavity correlations give a cooperative, N-growing contribution."
+  },
+  {
+   "id": "R41",
+   "kind": "caveat",
+   "weight": 1,
+   "text": "The one-photon results do not imply squeezing vanishes in the thermodynamic limit; the scaling of connected fluctuations with N depends on the many-body dynamics."
+  },
+  {
+   "id": "R42",
+   "kind": "method",
+   "weight": 2,
+   "text": "Initial coherent spin states are tilted in the x-z plane by polar angle theta: <J_x> = (N/2) sin theta, <J_z> = (N/2) cos theta, |<J_->| = (N/2) sin theta, with theta = 0, pi/8, pi/4, 3pi/8, pi/2 and N = 50."
+  },
+  {
+   "id": "R43",
+   "kind": "result",
+   "weight": 2,
+   "text": "For theta = 0 (fully inverted, symmetric) V_min(t) = <a^dag a> >= 0 for both couplings at any strength."
+  },
+  {
+   "id": "R44",
+   "kind": "equation",
+   "weight": 2,
+   "text": "One-photon initial value V_min^(1)(0, theta) = (2g^2/kappa^2) cos theta (1 + cos theta), N-independent, positive (excess noise) in the upper hemisphere and zero at theta = pi/2."
+  },
+  {
+   "id": "R45",
+   "kind": "equation",
+   "weight": 2,
+   "text": "Two-photon initial value V_min^(2)(0, theta) = -(1/2) eta/(1+eta) with eta(theta) = 2g sin theta/kappa, N-independent."
+  },
+  {
+   "id": "R46",
+   "kind": "result",
+   "weight": 1,
+   "text": "For theta < pi/2 the initial two-photon squeezing is not the global minimum because transverse coherence grows during emission; theta = pi/2 gives the strongest initial squeezing."
+  },
+  {
+   "id": "R47",
+   "kind": "result",
+   "weight": 2,
+   "text": "In the good-cavity regime (g/kappa = 1) one-photon squeezing becomes appreciable and two-photon squeezing exceeds the adiabatic quasi-static parametric bound, while remaining controlled by theta."
+  },
+  {
+   "id": "R48",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The overdamped limit is where the two mechanisms separate most cleanly, not where the two-photon advantage originates; longer cavity lifetime strengthens both."
+  },
+  {
+   "id": "R49",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Conclusion: the ensemble's macroscopic coherence replaces the nonlinear medium of a conventional squeezed-light source, complementing work on superradiant bursts of tilted spins as an information/readout resource."
+  },
+  {
+   "id": "R50",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "Limitations and outlook: only intracavity squeezing is computed (output field via input-output theory predicted to show spectral squeezing beyond the bound), emitter decay and dephasing are not included, alpha=3 would pump <a^3> giving non-Gaussian light, and superconducting circuits are a candidate platform."
+  }
+ ],
+ "author": "queue"
+}

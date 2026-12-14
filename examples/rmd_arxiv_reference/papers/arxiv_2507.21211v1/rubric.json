@@ -1,0 +1,305 @@
+{
+ "items": [
+  {
+   "id": "R01",
+   "kind": "framing",
+   "weight": 2,
+   "text": "The paper is motivated by asking whether quantum superposition persists or changes as objects grow in mass, size and complexity, tested via matter-wave interferometry of massive particles."
+  },
+  {
+   "id": "R02",
+   "kind": "result",
+   "weight": 3,
+   "text": "Quantum interference is demonstrated with sodium nanoparticles (clusters) containing more than 7000 atoms and masses greater than 170,000 Da (170 kDa)."
+  },
+  {
+   "id": "R03",
+   "kind": "result",
+   "weight": 3,
+   "text": "The experiment reaches a macroscopicity of mu = 15.5 (15.45), exceeding all previous experiments by about an order of magnitude."
+  },
+  {
+   "id": "R04",
+   "kind": "claim",
+   "weight": 3,
+   "text": "The result gives the most stringent exclusion limit to date on generic macrorealistic (nonlinear/stochastic) modifications of the Schrodinger equation."
+  },
+  {
+   "id": "R05",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The clusters' center-of-mass is delocalized over a distance more than an order of magnitude larger than the particle diameter, analogous to a Schrodinger cat state."
+  },
+  {
+   "id": "R06",
+   "kind": "framing",
+   "weight": 1,
+   "text": "Prior benchmarks cited include atoms delocalized over half a meter or for more than a minute, and a bulk acoustic resonator cat state at 16 microgram effective mass delocalized by 1e-18 m."
+  },
+  {
+   "id": "R07",
+   "kind": "method",
+   "weight": 2,
+   "text": "The setup (MUSCLE, multiscale cluster interference experiment) combines a cryogenic metal cluster aggregation source with three ultraviolet gratings in a Talbot-Lau configuration, in ultra-high vacuum (~9e-9 mbar)."
+  },
+  {
+   "id": "R08",
+   "kind": "method",
+   "weight": 2,
+   "text": "Sodium clusters of 5000-10000 atoms are formed by aggregation in a helium-argon gas mixture at about 77-80 K."
+  },
+  {
+   "id": "R09",
+   "kind": "result",
+   "weight": 2,
+   "text": "The clusters move at about 160 m/s with a ~10 m/s velocity spread, giving de Broglie wavelengths of 10-22 fm and a longitudinal coherence length of 160-350 fm."
+  },
+  {
+   "id": "R10",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The de Broglie wavelength is lambda_dB = h/(m v), so high masses require low velocities and handling very short wavelengths."
+  },
+  {
+   "id": "R11",
+   "kind": "caveat",
+   "weight": 1,
+   "text": "Far-field diffraction would be impractical: it would require collimating the beam below 100 nm and resolving diffraction angles below 200 nrad."
+  },
+  {
+   "id": "R12",
+   "kind": "framing",
+   "weight": 1,
+   "text": "Near-field Talbot-Lau interferometry, proposed by John Clauser in 1997 for 'small rocks and live viruses', is compact, tolerates initially incoherent beams and has high spatial resolution."
+  },
+  {
+   "id": "R13",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The Talbot length is L_T = d^2/lambda_dB = m v d^2/h, and the grating spacing is chosen close to it."
+  },
+  {
+   "id": "R14",
+   "kind": "method",
+   "weight": 3,
+   "text": "The three gratings are standing light waves with period d = 133 nm spaced by L = 0.983 m; G1 and G3 are operated at high power as absorptive (photo-ionizing) gratings and G2 at lower power as a phase grating."
+  },
+  {
+   "id": "R15",
+   "kind": "method",
+   "weight": 2,
+   "text": "Clusters passing grating antinodes are photo-ionized and removed, while the standing wave also induces a dipole moment that imprints a position-dependent phase on the transmitted clusters."
+  },
+  {
+   "id": "R16",
+   "kind": "method",
+   "weight": 2,
+   "text": "The 266 nm grating light (up to 1 W) is produced by frequency doubling up to 4 W of 532 nm light in an external cavity, split into three beams retro-reflected from mirrors to form standing waves."
+  },
+  {
+   "id": "R17",
+   "kind": "result",
+   "weight": 1,
+   "text": "The interfering clusters have diameters around 8 nm and masses ranging from 143 to 197 kDa (mean 172 kDa)."
+  },
+  {
+   "id": "R18",
+   "kind": "method",
+   "weight": 2,
+   "text": "Transmitted neutral clusters are photo-ionized with 425 nm light and mass-selected/counted by a quadrupole mass spectrometer centered at 170 kDa with resolution dm/m = 0.32, giving an effective mean mass of 172 kDa."
+  },
+  {
+   "id": "R19",
+   "kind": "method",
+   "weight": 2,
+   "text": "Interference patterns are recorded by scanning G3 transversely in 15 nm steps with up to 4 s integration per point; fringes are phase-stable to 3-5 nm over several hours."
+  },
+  {
+   "id": "R20",
+   "kind": "equation",
+   "weight": 2,
+   "text": "Fringe visibility is V = (Smax - Smin)/(Smax + Smin) from a sinusoidal fit, equivalently V = 2|S1|/S0 in the model."
+  },
+  {
+   "id": "R21",
+   "kind": "result",
+   "weight": 3,
+   "text": "For 172 kDa clusters the measured visibility is up to V = 0.10 +/- 0.01 (another run 0.08 +/- 0.01) at grating powers P1 = 62 mW, P2 = 15.2 mW, P3 = 68 mW."
+  },
+  {
+   "id": "R22",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "The visibility for ~170 kDa clusters is limited by the finite photodepletion efficiency of the first and third gratings."
+  },
+  {
+   "id": "R23",
+   "kind": "claim",
+   "weight": 3,
+   "text": "Observing fringes alone is not proof of quantum behavior, because classical trajectories could produce moire-like shadow patterns (the phase grating acting like a microlens array via the dipole force)."
+  },
+  {
+   "id": "R24",
+   "kind": "method",
+   "weight": 3,
+   "text": "Quantum wave nature is tested by measuring fringe visibility as a function of the G2 laser power and comparing to quantum and classical model predictions."
+  },
+  {
+   "id": "R25",
+   "kind": "method",
+   "weight": 2,
+   "text": "The models are formulated in phase space using the Wigner-Weyl formalism, which includes coherent and incoherent grating interactions and allows quantum and classical predictions under the same assumptions."
+  },
+  {
+   "id": "R26",
+   "kind": "result",
+   "weight": 3,
+   "text": "The visibility-versus-P2 data are well described by the quantum model and clearly distinct from the classical prediction."
+  },
+  {
+   "id": "R27",
+   "kind": "caveat",
+   "weight": 3,
+   "text": "Both theory curves are scaled by a single global factor of 0.78 to account for contrast reduction from misalignment, gravitational/rotational phase averaging, vibrations and thermal or collisional decoherence."
+  },
+  {
+   "id": "R28",
+   "kind": "result",
+   "weight": 2,
+   "text": "The measured transmission versus G2 power is reproduced by the model without any scaling factor, independently supporting the assumed mass, size, velocity and ionization cross-section distributions."
+  },
+  {
+   "id": "R29",
+   "kind": "result",
+   "weight": 2,
+   "text": "Heavier clusters of 400 kDa to 1 MDa show higher visibility V = 0.66 +/- 0.09, explained by larger ionization cross sections and narrower transmissive grating regions."
+  },
+  {
+   "id": "R30",
+   "kind": "caveat",
+   "weight": 3,
+   "text": "In the 400 kDa-1 MDa range (lambda_dB <~ 3 fm) quantum and classical predictions converge, so the high-contrast fringes cannot distinguish quantum from classical dynamics (transition to geometric optics, correspondence principle)."
+  },
+  {
+   "id": "R31",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Quantum and classical predictions differ clearly only in the mass range below about 200 kDa for the current configuration."
+  },
+  {
+   "id": "R32",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Slowing the clusters to about 25 m/s would allow unambiguously distinguishing quantum from classical behavior for masses above 1 MDa."
+  },
+  {
+   "id": "R33",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The detection signal is a Fourier series S(x3) = sum_l S_l exp(i 2 pi l x3/d), with S_l = B^(1)_{-l}(0) B^(2)_{2l}(l L/L_T) B^(3)_l(0) for a symmetric setup."
+  },
+  {
+   "id": "R34",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The mean number of absorbed (ionizing) photons per antinode is n0 = 8 sigma_ion P lambda_L / (sqrt(2 pi) h c w_y v_z), assuming every absorbed photon ionizes the cluster."
+  },
+  {
+   "id": "R35",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The dipole-induced phase shift is phi0 = sqrt(8/pi) alpha P / (hbar c epsilon0 w_y v_z)."
+  },
+  {
+   "id": "R36",
+   "kind": "equation",
+   "weight": 2,
+   "text": "Quantum model uses zeta_coh = phi0 sin(pi xi) and zeta_ion = (n0/2) cos(pi xi) with xi = L/L_T; the classical model replaces these by their xi->0 limits zeta_coh = phi0 pi xi and zeta_ion = n0/2."
+  },
+  {
+   "id": "R37",
+   "kind": "equation",
+   "weight": 1,
+   "text": "Talbot-Lau coefficients are B_n = exp(-n0/2) [(zeta_coh - zeta_ion)/(zeta_coh + zeta_ion)]^(n/2) J_n(sgn(zeta_coh + zeta_ion) sqrt(zeta_coh^2 - zeta_ion^2))."
+  },
+  {
+   "id": "R38",
+   "kind": "method",
+   "weight": 2,
+   "text": "Macroscopicity is obtained by Bayesian updating (from Jeffreys' prior) of minimal macrorealist modifications parameterized by classicalization time tau_e and momentum spread sigma_q, with mu = max over sigma_q of log10(tau_m/1 s), tau_m being the lowest 5% quantile of the posterior."
+  },
+  {
+   "id": "R39",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "All experimental imperfections and decoherence are attributed to the macrorealist modification, so they can only lower the inferred macroscopicity (a conservative estimate)."
+  },
+  {
+   "id": "R40",
+   "kind": "result",
+   "weight": 2,
+   "text": "From 3895 data points the posterior 5% quantile is tau_m = 2.84e15 s (maximized at hbar/sigma_q = 10 nm), stable after 3280 points and near-Gaussian (KL divergence 1.27e-3), giving mu = 15.45."
+  },
+  {
+   "id": "R41",
+   "kind": "equation",
+   "weight": 1,
+   "text": "The modification multiplies each Fourier coefficient by a factor R_l (exponential involving a spherical Bessel function j1 and f(x) = 1 - Si(x)/x); R_0 = 1 so the mean count rate is unaffected, and the sigma_s dependence is negligible."
+  },
+  {
+   "id": "R42",
+   "kind": "result",
+   "weight": 2,
+   "text": "The UV polarizability per atom is determined as alpha_266 = -4 pi epsilon0 x (4.5 +/- 0.5) A^3, using 0.4-1 MDa fringes where quantum and classical models agree."
+  },
+  {
+   "id": "R43",
+   "kind": "result",
+   "weight": 2,
+   "text": "The effective photo-ionization cross section is sigma_ion,266 = (0.537 x m/kDa - 1.5) x 1e-20 m^2, found from mass-selected transmission versus grating power."
+  },
+  {
+   "id": "R44",
+   "kind": "method",
+   "weight": 1,
+   "text": "With work function 2.4 +/- 0.1 eV, 8 nm clusters have ionization thresholds 2.53, 2.88 and 3.23 eV, so the 2.92 eV detection photons can make doubly but not triply charged ions; doubly charged clusters were selected."
+  },
+  {
+   "id": "R45",
+   "kind": "method",
+   "weight": 1,
+   "text": "Sodium is evaporated at 650-700 K into Ar/He at 80 K and below 1 mbar, producing masses beyond 1 MDa and velocities of 120-170 m/s; clusters exit through a 5 mm aperture and three differential pumping stages."
+  },
+  {
+   "id": "R46",
+   "kind": "method",
+   "weight": 1,
+   "text": "The velocity distribution is measured by time of flight with a photodepletion start signal near G1, giving a 1-sigma width dv/v = 5-7%."
+  },
+  {
+   "id": "R47",
+   "kind": "method",
+   "weight": 1,
+   "text": "Grating beams are focused to a 20 micrometer waist with Rayleigh length 4.7 mm, an order of magnitude larger than the 500 micrometer cluster beam width; mirrors have R = 99.5% and optics degradation caused up to 60% power loss."
+  },
+  {
+   "id": "R48",
+   "kind": "method",
+   "weight": 1,
+   "text": "Alignment precision: mirror yaw better than 200 microrad, relative roll below 20 microrad, roll relative to gravity better than 50 microrad, and grating separations equal within 50 micrometers."
+  },
+  {
+   "id": "R49",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The 170 kDa cluster mass already exceeds that of the CCCVd viroid (81 kDa) and immunoglobulin G (150 kDa); future experiments aim at the MDa range of small viruses such as STNV."
+  },
+  {
+   "id": "R50",
+   "kind": "claim",
+   "weight": 2,
+   "text": "A vertical interferometer with 100 times more mass and coherence time could raise macroscopicity by six orders of magnitude, enabling tests of the weak equivalence principle and gravity-related theories; the platform accepts various metals and dielectrics."
+  }
+ ],
+ "author": "queue"
+}

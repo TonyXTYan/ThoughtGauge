@@ -1,0 +1,305 @@
+{
+ "items": [
+  {
+   "id": "R01",
+   "kind": "framing",
+   "weight": 3,
+   "text": "Although more than 6000 exoplanets are known, no exomoon has been confidently detected; existing candidates lack convincing confirmation and remain controversial."
+  },
+  {
+   "id": "R02",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Satellites are motivated as probes of planet formation mechanisms and of the dynamical evolution histories of their systems."
+  },
+  {
+   "id": "R03",
+   "kind": "claim",
+   "weight": 3,
+   "text": "The paper reports strong evidence for at least one satellite orbiting the directly imaged brown dwarf companion CD-35 2722 B, detected through the radial velocity (RV) variation of the brown dwarf itself."
+  },
+  {
+   "id": "R04",
+   "kind": "claim",
+   "weight": 2,
+   "text": "This is presented as the first time the RV technique has produced evidence of satellites (exomoon-like bodies)."
+  },
+  {
+   "id": "R05",
+   "kind": "framing",
+   "weight": 2,
+   "text": "CD-35 2722 B is a young brown dwarf of about 37 Jupiter masses, discovered by direct imaging in 2011, orbiting a 0.4 solar-mass M-type star at a projected separation of about 2.8 arcsec."
+  },
+  {
+   "id": "R06",
+   "kind": "framing",
+   "weight": 1,
+   "text": "The brown dwarf's own orbit around its star is poorly constrained but highly eccentric (e > 0.9) with a period of roughly 5000 years."
+  },
+  {
+   "id": "R07",
+   "kind": "method",
+   "weight": 3,
+   "text": "Spectra of the companion were taken with VLT/CRIRES+ (resolution about 100,000, wavelength range 1469-1780 nm, 0.2 arcsec slit), resolving it from the host star without significant stellar contamination."
+  },
+  {
+   "id": "R08",
+   "kind": "method",
+   "weight": 2,
+   "text": "21 epochs were obtained from October 2023 to January 2025 (about fifteen months); one was discarded for very low S/N (about 5), leaving 20 nights and 40 spectra."
+  },
+  {
+   "id": "R09",
+   "kind": "method",
+   "weight": 1,
+   "text": "Each epoch was an AB nodding sequence of 10-minute exposures, needed to reach S/N of about 25 and to subtract sky emission and instrumental background."
+  },
+  {
+   "id": "R10",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Earlier RV searches of directly imaged companions (GQ Lup B and HR 7672 B with KPIC at R about 35,000; HR 8799 planets with Keck/OSIRIS at R about 4000) found no RV variation; this work claims better precision from higher resolution and negligible stellar contamination."
+  },
+  {
+   "id": "R11",
+   "kind": "method",
+   "weight": 2,
+   "text": "Stellar contamination was minimized by orienting the slit perpendicular to the companion's orbital vector, using adaptive optics, and nodding subtraction, so the star's light did not need to be modeled."
+  },
+  {
+   "id": "R12",
+   "kind": "method",
+   "weight": 1,
+   "text": "Contamination was quantified by fitting 2D Moffat PSF models to slit-viewer camera images of the host star."
+  },
+  {
+   "id": "R13",
+   "kind": "result",
+   "weight": 2,
+   "text": "On the worst night (30 January 2024, seeing up to 1.73 arcsec) contamination was about 13-15% of the companion flux, affecting the RV by at most some tens of m/s; other epochs had contamination orders of magnitude lower."
+  },
+  {
+   "id": "R14",
+   "kind": "result",
+   "weight": 1,
+   "text": "Refitting with the partially contaminated epoch excluded did not significantly change the results, so it was kept."
+  },
+  {
+   "id": "R15",
+   "kind": "method",
+   "weight": 1,
+   "text": "Data were reduced with the official ESO CRIRES+ pipeline (cr2res recipes, version 1.6.10) using default settings."
+  },
+  {
+   "id": "R16",
+   "kind": "method",
+   "weight": 2,
+   "text": "RVs were extracted with viper, a forward-modeling template-matching code that builds an empirical telluric-free template from the co-added observed spectra (no theoretical models), using two template iterations."
+  },
+  {
+   "id": "R17",
+   "kind": "method",
+   "weight": 1,
+   "text": "In viper the wavelength solution is recalibrated using telluric lines (stable to about 10 m/s); orders without enough telluric lines are excluded, and the final RV is the weighted mean over orders with error from the weighted scatter divided by the square root of the number of orders."
+  },
+  {
+   "id": "R18",
+   "kind": "method",
+   "weight": 2,
+   "text": "The A and B nodding frames were kept separate through RV extraction (because CRIRES+ is not stabilized and wavelength solutions drift) and then binned per night by weighted mean, giving about 10% better precision than combining spectra first."
+  },
+  {
+   "id": "R19",
+   "kind": "result",
+   "weight": 3,
+   "text": "A Generalized Lomb-Scargle periodogram of the RVs shows a peak near 170 days that crosses the 0.1% false alarm probability threshold."
+  },
+  {
+   "id": "R20",
+   "kind": "method",
+   "weight": 2,
+   "text": "Keplerian fits used EMPEROR, a multi-tempered MCMC code that adds Keplerian signals one at a time until an additional one no longer significantly improves the fit (Bayesian evidence)."
+  },
+  {
+   "id": "R21",
+   "kind": "method",
+   "weight": 1,
+   "text": "EMPEROR was parameterized with e sin(omega) and e cos(omega) rather than e and omega, which favors low eccentricities and avoids spurious high-eccentricity short-period fits."
+  },
+  {
+   "id": "R22",
+   "kind": "method",
+   "weight": 1,
+   "text": "After an initial wide-prior run, the period priors were split at 150 days so that satellite 1 is the long-period signal and satellite 2 is shorter."
+  },
+  {
+   "id": "R23",
+   "kind": "result",
+   "weight": 3,
+   "text": "The best-fitting model has two satellites; the larger has period 169.45 (+1.1/-1.06) days and minimum mass m sin i of 0.743 Jupiter masses."
+  },
+  {
+   "id": "R24",
+   "kind": "result",
+   "weight": 2,
+   "text": "The larger satellite's orbit is nearly circular (e about 0.005, below 0.01) with semi-major axis about 0.199 au and RV semi-amplitude about 246 m/s."
+  },
+  {
+   "id": "R25",
+   "kind": "result",
+   "weight": 3,
+   "text": "The second, inner satellite has period about 87.5 days (87.46 d) and minimum mass 0.277 Jupiter masses, with semi-major axis about 0.129 au, eccentricity about 0.01 and amplitude about 114 m/s."
+  },
+  {
+   "id": "R26",
+   "kind": "result",
+   "weight": 1,
+   "text": "In the 2-satellite fit the RV jitter is about 16.4 m/s, versus about 24.2 m/s in the 1-satellite fit."
+  },
+  {
+   "id": "R27",
+   "kind": "result",
+   "weight": 2,
+   "text": "The periodogram of residuals after removing the 169-day signal shows peaks near 14, 70, 88 and 115 days, with 88 days the strongest, just above the 1% FAP threshold."
+  },
+  {
+   "id": "R28",
+   "kind": "result",
+   "weight": 2,
+   "text": "The 88-day solution is preferred over the 115-day solution by Delta logZ = 2.6 (about 14 times more likely) and is about 18 times more likely than the 70-day solution."
+  },
+  {
+   "id": "R29",
+   "kind": "caveat",
+   "weight": 3,
+   "text": "The period of the secondary signal is not securely determined; the evidence preference is not strong enough to claim it with certainty and more data are needed."
+  },
+  {
+   "id": "R30",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "The candidate secondary periods are aliases of one another because the two observing seasons are almost exactly one year apart; future observations avoiding that spacing should break the degeneracy."
+  },
+  {
+   "id": "R31",
+   "kind": "method",
+   "weight": 1,
+   "text": "The 14-day window was rejected because its posterior was itself degenerate (13-17 days) and periods below about 20 days likely fit residuals as sampling artifacts of the low-cadence data."
+  },
+  {
+   "id": "R32",
+   "kind": "result",
+   "weight": 3,
+   "text": "The 2-satellite model is strongly favored over the 1-satellite model with Delta logZ = 6.9 (logZ -122.654 versus -129.295)."
+  },
+  {
+   "id": "R33",
+   "kind": "result",
+   "weight": 2,
+   "text": "The 1-satellite fit recovers a similar body (period about 170 days, m sin i about 0.78 Jupiter masses) but on a significantly eccentric orbit, e about 0.29."
+  },
+  {
+   "id": "R34",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Two bodies on circular orbits in 2:1 resonance are degenerate with a single body on an eccentric orbit, with fitted eccentricities of about 0.3 being typical, which explains the 1-satellite fit."
+  },
+  {
+   "id": "R35",
+   "kind": "claim",
+   "weight": 1,
+   "text": "An eccentric single satellite would be plausible given the host's very eccentric orbit around the star, analogous to high eccentricities of S-type planets in binaries."
+  },
+  {
+   "id": "R36",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The two satellite periods lie near a 2:1 mean-motion resonance, analogous to the 4:2:1 resonance of Io, Europa and Ganymede."
+  },
+  {
+   "id": "R37",
+   "kind": "result",
+   "weight": 2,
+   "text": "Minimum satellite-to-host mass ratios are about 2% and 0.7%, large compared with Solar System moons, where Earth-Moon has the highest ratio at 1.2%."
+  },
+  {
+   "id": "R38",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Massive satellites are more common in gravitational-instability formation (favored for wide giant companions like CD-35 B), whereas core accretion in the Solar System may explain its lower moon mass ratios."
+  },
+  {
+   "id": "R39",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "Only minimum masses are measured because the orbital inclinations are unknown, and the brown dwarf's obliquity (which regular satellites would follow) is unconstrained."
+  },
+  {
+   "id": "R40",
+   "kind": "result",
+   "weight": 2,
+   "text": "Using a brown dwarf radius of 1.2 Jupiter radii (mean density 29 g/cm^3) and a conservative Saturn-like satellite density of 0.687 g/cm^3, the maximum Roche limit is 8.4 brown-dwarf radii, far inside the orbits at about 356 and 231 brown-dwarf radii."
+  },
+  {
+   "id": "R41",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The satellite stability limit, in units of the Hill radius for a coplanar prograde orbit (Domingos et al. 2006), is a_E approx 0.49 (1 - 1.0305 e_planet - 0.2738 e_satellite)."
+  },
+  {
+   "id": "R42",
+   "kind": "result",
+   "weight": 2,
+   "text": "The resulting stability limit is about 1.07 au, much larger than both satellite orbits, so the orbits are dynamically stable."
+  },
+  {
+   "id": "R43",
+   "kind": "result",
+   "weight": 2,
+   "text": "The measured v sin i of 9.58 km/s implies a maximum rotation period of about 0.65 days, far shorter than the detected RV periods."
+  },
+  {
+   "id": "R44",
+   "kind": "claim",
+   "weight": 1,
+   "text": "Comparison brown dwarfs support fast rotation: nine AB Doradus brown dwarfs rotate in at most 18 hours, Taurus brown dwarfs rotate at most about 5 days, and CFHT-PL8 in the Pleiades has a 0.4-day period, so a period above 100 days would be an extreme outlier."
+  },
+  {
+   "id": "R45",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "Spots with filling factors of a few percent can cause RV modulation of several hundred m/s, but no excess short-timescale jitter is seen; the secondary signal could more plausibly be rotational variability and is treated with more caution than the primary."
+  },
+  {
+   "id": "R46",
+   "kind": "result",
+   "weight": 2,
+   "text": "The 169-day period is not a half-year (182.5 day) systematic: RVs show no correlation with barycentric correction or atmospheric parameters, and 182.5 days is about 11 sigma from the fitted period."
+  },
+  {
+   "id": "R47",
+   "kind": "result",
+   "weight": 1,
+   "text": "Periodograms of viper's fitted nuisance parameters (including instrument profile) show no periodicities matching the satellite periods; precipitable water vapor peaks lie near one year and its aliases."
+  },
+  {
+   "id": "R48",
+   "kind": "caveat",
+   "weight": 1,
+   "text": "Four low-RV data points (eight before nodding-pair binning) are crucial for sampling the RV minimum; they show nothing unusual in conditions or instrument parameters and removing any one does not change the signal."
+  },
+  {
+   "id": "R49",
+   "kind": "claim",
+   "weight": 3,
+   "text": "The authors call this the most compelling detection of a satellite around a substellar companion to date, finding no alternative mechanism for the RV variations, and plan follow-up to confirm and refine the orbits."
+  },
+  {
+   "id": "R50",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The IAU planet definition (true mass below the 13 Jupiter-mass deuterium limit, mass ratio below about 1/25) would class these bodies as planets, but the authors argue the substellar host (which will fade by about two orders of magnitude) may warrant revisiting this or a new category, as no exomoon definition exists."
+  }
+ ],
+ "author": "queue"
+}

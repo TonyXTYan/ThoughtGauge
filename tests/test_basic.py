@@ -1,0 +1,144 @@
+import json
+import math
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "src"))
+EX = os.path.join(ROOT, "examples")
+
+from thoughtgauge import ncd, ratios, text, transcripts  # noqa: E402
+
+
+class TestText(unittest.TestCase):
+    def test_cond_bits_short_text_is_small(self):
+        self.assertLess(text.cond_bits("hello world"), 400)
+
+    def test_prose_tokens_order_of_magnitude(self):
+        prose = open(os.path.join(EX, "sample_paper.md")).read()
+        whole, chunked = text.prose_tokens(prose)
+        est = text.est_tokens(prose)
+        self.assertTrue(0.3 * est < whole < 3 * est, (whole, est))
+        self.assertEqual(whole, chunked)
+
+
+class TestRatios(unittest.TestCase):
+    def test_classify(self):
+        self.assertEqual(ratios.classify("ok, go ahead", set())[0], "ack")
+        self.assertEqual(ratios.classify("/compact", set())[0], "command")
+        c, l, s = ratios.classify("Fit amplitude envelopes per cycle and compare models with AIC", set())
+        self.assertEqual(c, "strict")
+        self.assertGreater(s, 0)
+        self.assertEqual(ratios.classify("that is wrong, use the other file", set())[0], "strict")
+
+    def test_strip_pasted(self):
+        t = "look at this\n```\nTraceback\n  File x\n```\n> quoted line\nand fix it"
+        self.assertEqual(ratios.strip_pasted(t), "look at this\n \nand fix it")
+
+
+class TestTranscripts(unittest.TestCase):
+    def test_extract_sample(self):
+        paths = sorted(os.path.join(EX, "logs", f) for f in os.listdir(os.path.join(EX, "logs")))
+        rows = transcripts.read_any(paths)
+        turns = transcripts.add_controls(transcripts.to_turns(rows, min_reply=100))
+        self.assertEqual(len(turns), 5)
+        for t in turns:
+            self.assertNotEqual(t["id"].split("|")[1], None)
+            self.assertIn("shuffled_human", t)
+        files = transcripts.replay_writes([os.path.join(EX, "logs", "session_pendulum.jsonl")])
+        self.assertIn("def envelope_fit", list(files.values())[0])
+
+    def test_redact(self):
+        r = transcripts.redact("key sk-abcdefghijklmnopqrstuv and me@example.org at 192.168.1.20")
+        self.assertNotIn("sk-abc", r)
+        self.assertNotIn("example.org", r)
+        self.assertNotIn("192.168", r)
+
+
+class TestNCD(unittest.TestCase):
+    def test_ncd_self_smaller_than_other(self):
+        a = open(os.path.join(EX, "sample_paper.md")).read()[:1500]
+        b = "The logger reads the photodiode voltage through the ADC at 1 kHz and writes CSV files."
+        self.assertLess(ncd.ncd(a, a[:800]), ncd.ncd(a, b))
+
+
+class TestNgram(unittest.TestCase):
+    def test_prompt_lowers_surprisal(self):
+        try:
+            import numpy  # noqa: F401
+        except ImportError:
+            self.skipTest("numpy not installed")
+        from thoughtgauge import ngram
+        rows = [json.loads(l) for l in open(os.path.join(EX, "sample_scoring_set.jsonl"))]
+        G, per = ngram.load_bg(rows)
+        G = {h: dict(c) for h, c in G.items()}
+        per = {k: {h: dict(c) for h, c in v.items()} for k, v in per.items()}
+        ngram.init((G, per, False, 300))
+        key = ngram.session_key(rows[0])
+        out = ngram.score_session((key, [r for r in rows if ngram.session_key(r) == key][:1]))
+        self.assertGreater(out[0]["pmi"], 0)
+
+
+class FakeTok:
+    bos_token_id = 0
+    eos_token_id = 0
+    unk_token_id = None
+
+    def __call__(self, t, add_special_tokens=False):
+        return {"input_ids": [1 + (ord(c) % 60) for c in t]}
+
+
+class FakeLM:
+    """Unigram-with-cache model: tokens seen before become likelier. Enough to test the plumbing."""
+    hf = FakeTok()
+
+    def new(self):
+        return {"seen": [1.0] * 64}
+
+    def step(self, st, ids):
+        rows = []
+        for i in ids:
+            st["seen"][i] += 5
+            z = sum(st["seen"])
+            rows.append([math.log(v / z) for v in st["seen"]])
+        return rows
+
+    def pick(self, lp, nxt):
+        return [-lp[j][x] / math.log(2) for j, x in enumerate(nxt)]
+
+    def kl(self, a, b):
+        return sum(sum(math.exp(p) * (p - q) for p, q in zip(ra, rb)) for ra, rb in zip(a, b)) / math.log(2)
+
+    def last(self, lp):
+        return lp[-1:]
+
+    def cat(self, a, b):
+        return list(a) + list(b)
+
+
+class TestPMI(unittest.TestCase):
+    def test_run_turn_with_fake_model(self):
+        from thoughtgauge import pmi
+        S, KL, n = pmi.run_turn(FakeLM(), [text.fmt("", "damped pendulum fit"), text.fmt("", "")],
+                                " the damped pendulum fit gives gamma", 512)
+        self.assertEqual(n, len(" the damped pendulum fit gives gamma"))
+        self.assertLess(S[0], S[1])          # the prompt makes the reply less surprising
+        self.assertGreater(KL[1], 0)
+
+
+class TestRMD(unittest.TestCase):
+    def test_mock_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"))
+            p = subprocess.run([sys.executable, "-m", "thoughtgauge", "rmd", "run", os.path.join(EX, "sample_paper.md"),
+                                "--out", d, "--decoder", "mock", "--judge", "mock"], env=env, capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stdout[-2000:] + p.stderr[-2000:])
+            res = json.load(open(os.path.join(d, "papers", "sample_paper", "result.json")))
+            self.assertEqual(sorted(res["curve"], key=int), ["0", "10", "20", "50", "100", "200", "500", "1000"])
+
+
+if __name__ == "__main__":
+    unittest.main()

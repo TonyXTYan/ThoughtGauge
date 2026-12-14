@@ -1,0 +1,305 @@
+{
+ "items": [
+  {
+   "id": "R01",
+   "kind": "claim",
+   "weight": 3,
+   "text": "The paper concludes that the lightest 0^-+ (pseudoscalar) glueball is the dominant constituent of the X(2370), based on BESIII data from about 10 billion J/psi events."
+  },
+  {
+   "id": "R02",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Glueballs are bound states of gluons, made possible by gluon self-interaction in non-Abelian SU(3) QCD; finding them directly tests the non-Abelian nature of the strong interaction."
+  },
+  {
+   "id": "R03",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Lattice QCD predicts the ground-state 0^-+ glueball mass to lie between 2.3 and 3.0 GeV/c^2."
+  },
+  {
+   "id": "R04",
+   "kind": "framing",
+   "weight": 2,
+   "text": "J/psi radiative decays are a gluon-rich environment and are considered an ideal place to search for glueballs."
+  },
+  {
+   "id": "R05",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Lattice QCD predicts the J/psi radiative decay rate to a pure 0^-+ glueball to be (2.31 +- 0.90) x 10^-4."
+  },
+  {
+   "id": "R06",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Mixing between the 0^-+ glueball and a c-cbar state, with a tiny mixing angle of 2 to 5 degrees, can raise the J/psi radiative production rate of the mixed particle to (2-20) x 10^-3."
+  },
+  {
+   "id": "R07",
+   "kind": "framing",
+   "weight": 1,
+   "text": "Because the mixing is tiny and glueballs and same-J^PC charmonium both decay via gluons, the glueball-dominated mixture keeps almost all decay properties of the pure 0^-+ glueball."
+  },
+  {
+   "id": "R08",
+   "kind": "framing",
+   "weight": 2,
+   "text": "By the OZI rule, both 0^-+ glueball and eta_c decays are suppressed, so they have no dominant decay mode and each mode's partial width is small."
+  },
+  {
+   "id": "R09",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Glueballs are flavor-singlet states with no quark flavor content and are expected to decay flavor-symmetrically into light hadrons."
+  },
+  {
+   "id": "R10",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Radiative decays to omega and phi tag u-ubar+d-dbar and s-sbar content respectively; glueballs, having no quarks and no direct photon coupling, should show strong suppression of these decays."
+  },
+  {
+   "id": "R11",
+   "kind": "caveat",
+   "weight": 1,
+   "text": "No single criterion unambiguously distinguishes a glueball; identification requires that a particle satisfy the full set of production and decay signatures together."
+  },
+  {
+   "id": "R12",
+   "kind": "result",
+   "weight": 2,
+   "text": "The X(2370) was first observed by BESIII in 2011 in J/psi -> gamma pi+ pi- eta' with 225 million J/psi events, at a significance above 6.4 sigma, and later confirmed in J/psi -> gamma K+K- eta' and gamma KS KS eta' at 8.3 sigma."
+  },
+  {
+   "id": "R13",
+   "kind": "result",
+   "weight": 2,
+   "text": "In the first observation the X(2370) mass was 2376.3 +- 8.7(stat) +3.2/-4.3(syst) MeV/c^2 and width 83 +- 17(stat) +44/-6(syst) MeV, consistent with the LQCD pseudoscalar glueball mass."
+  },
+  {
+   "id": "R14",
+   "kind": "result",
+   "weight": 3,
+   "text": "Using 10 billion J/psi events, the X(2370) spin-parity was determined to be 0^-+ for the first time, via J/psi -> gamma KS KS eta', with significance above 9.8 sigma."
+  },
+  {
+   "id": "R15",
+   "kind": "result",
+   "weight": 2,
+   "text": "New X(2370) decay modes to KS KS pi0, pi0 pi0 eta and a0(980)0 pi0 were observed in J/psi -> gamma KS KS pi0 and J/psi -> gamma pi0 pi0 eta."
+  },
+  {
+   "id": "R16",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The observed X(2370) decay modes show decay-pattern similarities to those of the eta_c."
+  },
+  {
+   "id": "R17",
+   "kind": "caveat",
+   "weight": 1,
+   "text": "Testing flavor symmetry by comparing branching fractions is inconclusive due to large uncertainties, e.g. the f0(980) eta' product BF with f0 -> KS KS is (1.31 +- 0.22 +2.85/-0.84) x 10^-5."
+  },
+  {
+   "id": "R18",
+   "kind": "claim",
+   "weight": 3,
+   "text": "A 0^-+ flavor-singlet meson is forbidden to decay to K*(892)0 Kbar0 by generalized G-parity conservation, so suppression of this mode is an unambiguous flavor-singlet signature and a crucial test for the X(2370)."
+  },
+  {
+   "id": "R19",
+   "kind": "method",
+   "weight": 2,
+   "text": "The X(2370) -> K*(892)0 Kbar0 + c.c. decay is searched for in J/psi -> gamma KS KS pi0 using (10087 +- 44) x 10^6 J/psi events, with negligible background contributions."
+  },
+  {
+   "id": "R20",
+   "kind": "result",
+   "weight": 1,
+   "text": "Without a K* requirement, the KS KS pi0 mass spectrum shows a clear X(2370) signal near 2.3 GeV/c^2 plus the eta_c peak, and the KS pi0 spectrum shows a clear K*(892)0 peak."
+  },
+  {
+   "id": "R21",
+   "kind": "method",
+   "weight": 2,
+   "text": "K* selection requires at least one KS pi0 combination within 50 MeV/c^2 of the nominal K*(892)0 mass."
+  },
+  {
+   "id": "R22",
+   "kind": "result",
+   "weight": 2,
+   "text": "After the K* mass requirement, the KS KS pi0 spectrum shows peaks near 1.4 and 1.9 GeV/c^2 but no evident X(2370) peak."
+  },
+  {
+   "id": "R23",
+   "kind": "method",
+   "weight": 2,
+   "text": "An unbinned maximum-likelihood fit models the X(2370) as an efficiency-corrected, phase-space-weighted Breit-Wigner convolved with a Gaussian resolution (from MC), and other processes with a third-order polynomial."
+  },
+  {
+   "id": "R24",
+   "kind": "method",
+   "weight": 2,
+   "text": "In the fits the X(2370) mass and width are fixed to combined values of 2359 MeV/c^2 and 170 MeV."
+  },
+  {
+   "id": "R25",
+   "kind": "result",
+   "weight": 2,
+   "text": "The X(2370) statistical significance in the K*(892) Kbar-selected sample is only 0.1 sigma."
+  },
+  {
+   "id": "R26",
+   "kind": "result",
+   "weight": 3,
+   "text": "The product BF B[J/psi -> gamma X(2370)] x B[X(2370) -> K*(892)0 Kbar0 + c.c. -> KS KS pi0] is measured as (0.1 +- 1.2(stat) +- 1.1(syst)) x 10^-6."
+  },
+  {
+   "id": "R27",
+   "kind": "result",
+   "weight": 3,
+   "text": "The upper limit on that product BF is 2.7 x 10^-6 at 90% confidence level."
+  },
+  {
+   "id": "R28",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The ratio R is defined as B[X(2370) -> K*(892)0 Kbar0 + c.c. -> KS KS pi0] divided by B[X(2370) -> KS KS pi0], the denominator taken from a fit without the K* requirement."
+  },
+  {
+   "id": "R29",
+   "kind": "result",
+   "weight": 2,
+   "text": "R is measured as 0.003 +- 0.040(stat) +- 0.026(syst), giving R < 0.081 at 90% confidence level."
+  },
+  {
+   "id": "R30",
+   "kind": "method",
+   "weight": 1,
+   "text": "Systematic uncertainties come from varying the X(2370) parametrization, phase-space parametrization, background model and possible additional resonances, plus event-selection efficiency for the product BF."
+  },
+  {
+   "id": "R31",
+   "kind": "claim",
+   "weight": 3,
+   "text": "The suppression of X(2370) -> K*(892) Kbar supports a flavor-singlet nature, making X(2370) the first flavor-singlet light hadron observed above 1 GeV/c^2."
+  },
+  {
+   "id": "R32",
+   "kind": "claim",
+   "weight": 1,
+   "text": "X(2370) is the only peak between 2.3 GeV/c^2 and the eta_c in the KS KS pi0 and pi0 pi0 eta spectra, implying other 0^-+ mesons there have much lower production rates or much broader widths."
+  },
+  {
+   "id": "R33",
+   "kind": "result",
+   "weight": 2,
+   "text": "Product BFs for J/psi -> gamma X(2370) are (3.25 +- 0.25 +0.73/-0.75) x 10^-4 for K Kbar pi and (3.2 +- 0.1 +0.9/-1.0) x 10^-4 for pi pi eta."
+  },
+  {
+   "id": "R34",
+   "kind": "result",
+   "weight": 2,
+   "text": "Product BFs for J/psi -> gamma X(2370) are (1.94 +- 0.04 +0.33/-0.88) x 10^-4 for pi pi eta' and (0.39 +- 0.05 +- 0.10) x 10^-4 for K Kbar eta'."
+  },
+  {
+   "id": "R35",
+   "kind": "method",
+   "weight": 1,
+   "text": "Isospin factors of 12, 3 and 1.5 are applied for K Kbar pi, pi pi eta and pi pi eta'; K Kbar eta' combines KS KS eta' (factor 4) and K+K- eta' (factor 2)."
+  },
+  {
+   "id": "R36",
+   "kind": "claim",
+   "weight": 3,
+   "text": "As a reasonable estimate, B[J/psi -> gamma X(2370)] exceeds 1 x 10^-3, a high production rate favored by the 0^-+ glueball interpretation."
+  },
+  {
+   "id": "R37",
+   "kind": "claim",
+   "weight": 1,
+   "text": "A phenomenological study predicting J/psi -> gamma X(2370) above 2.87 x 10^-3 also predicted K Kbar pi more than 50 times K Kbar eta', which is inconsistent with BESIII measurements."
+  },
+  {
+   "id": "R38",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "BF ratios cannot be compared directly between X(2370) and eta_c because eta_c has much larger phase space; e.g. eta_c -> f0(1710) eta' and f2(1270) f2(1270) are open for eta_c but kinematically unavailable or suppressed for X(2370)."
+  },
+  {
+   "id": "R39",
+   "kind": "result",
+   "weight": 3,
+   "text": "Combining the upper limit with B[J/psi -> gamma X(2370)] > 10^-3 gives B[X(2370) -> K*(892) Kbar] < 1.6% and a partial width to K*(892) Kbar below 2 MeV."
+  },
+  {
+   "id": "R40",
+   "kind": "claim",
+   "weight": 3,
+   "text": "The K*(892) Kbar suppression is inconsistent with an eta-eta' excitation interpretation, which expects a partial width to K*(892) Kbar of 15-200 MeV."
+  },
+  {
+   "id": "R41",
+   "kind": "claim",
+   "weight": 1,
+   "text": "Extrapolating from eta(1405)/eta(1475), whose K* Kbar partial width exceeds 10 MeV, and a P-wave phase space over 30 times larger at 2.37 GeV/c^2, an eta-eta' excitation there should have a K* Kbar width much larger than 20 MeV."
+  },
+  {
+   "id": "R42",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The flavor-singlet property disfavors a q-qbar interpretation because LQCD predicts no flavor-singlet u-ubar+d-dbar/s-sbar mixed state near 2 GeV/c^2, and no other flavor-singlet light meson is observed above 1 GeV/c^2."
+  },
+  {
+   "id": "R43",
+   "kind": "result",
+   "weight": 2,
+   "text": "Upper limits at 90% C.L. for J/psi -> gamma X(2370) are below 0.04 x 10^-6 for gamma gamma omega and below 0.11 x 10^-6 for gamma gamma phi, whereas eta(1405) gives about 3.54 and 3.57 x 10^-6 and X(1835) gives < 0.11 and 3.37 x 10^-6 respectively."
+  },
+  {
+   "id": "R44",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The strong suppression of X(2370) -> gamma omega and gamma phi implies very small s-sbar and u-ubar+d-dbar content, consistent with pseudoscalar glueball expectations and disfavoring q-qbar."
+  },
+  {
+   "id": "R45",
+   "kind": "claim",
+   "weight": 2,
+   "text": "As a flavor singlet, X(2370) should decay to many S-wave quasi-two-body modes (e.g. f0(980) eta', a0(980) pi0, K0*(1430) Kbar, f0(1500) eta), each with BF of order 1-10% and partial width of a few MeV or less, far below typical OZI-allowed widths of about 100 MeV."
+  },
+  {
+   "id": "R46",
+   "kind": "equation",
+   "weight": 2,
+   "text": "A naive OZI estimate gives Gamma(G(0^-+) -> pi pi eta) ~ sqrt(Gamma(OZI allowed) x Gamma(eta_c -> pi pi eta)) ~ sqrt((100-200) MeV x 0.5 MeV), i.e. a few MeV."
+  },
+  {
+   "id": "R47",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Narrow partial widths disfavor ordinary q-qbar, multiquark or hybrid states, whose light-quark content makes OZI-allowed decays dominant, but fit glueballs, whose decays are OZI suppressed at only one vertex."
+  },
+  {
+   "id": "R48",
+   "kind": "claim",
+   "weight": 1,
+   "text": "A Sigma-Sigmabar baryonium interpretation is disfavored: J/psi radiative decays to baryon pairs are only ~10^-4 or less, no line-shape distortion is seen at the Sigma-Sigmabar threshold, and baryonium would not be a flavor singlet."
+  },
+  {
+   "id": "R49",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "Precise q-qbar fractions in X(2370) need more study, including partial wave analyses of interference with nearby X(2120), X(2260) and X(2600) and threshold effects."
+  },
+  {
+   "id": "R50",
+   "kind": "caveat",
+   "weight": 1,
+   "text": "Searches for omega omega, phi phi, omega phi and K*(1410) Kbar modes are proposed as further flavor-singlet checks: omega omega and phi phi should appear symmetrically, omega phi is OZI suppressed, and K*(1410) Kbar is G-parity forbidden."
+  }
+ ],
+ "author": "queue"
+}

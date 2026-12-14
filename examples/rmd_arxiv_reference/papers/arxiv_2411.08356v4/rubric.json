@@ -1,0 +1,305 @@
+{
+ "items": [
+  {
+   "id": "R01",
+   "kind": "framing",
+   "weight": 3,
+   "text": "The paper proposes a CHSH Bell test using momentum-entangled pairs of atoms of different mass, specifically metastable helium-3 (3He*) and helium-4 (4He*)."
+  },
+  {
+   "id": "R02",
+   "kind": "framing",
+   "weight": 2,
+   "text": "The scheme is stated to extend to other atom species / combinations of cold-atom species with only minor modifications."
+  },
+  {
+   "id": "R03",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Previous atom and electron Bell tests mainly used internal degrees of freedom such as spin; a Bell test on external (momentum) degrees of freedom of massive particles has been lacking."
+  },
+  {
+   "id": "R04",
+   "kind": "framing",
+   "weight": 2,
+   "text": "The authors' earlier experiment with two s-wave scattering halos of 4He* measured Bell correlations but lacked independent phase control, so a full CHSH test was impossible and only a limited class of local hidden variable theories was excluded."
+  },
+  {
+   "id": "R05",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Using two different species enables independent phase control of each particle's interferometer, overcoming the limitation of single-species approaches."
+  },
+  {
+   "id": "R06",
+   "kind": "framing",
+   "weight": 2,
+   "text": "States with different masses in a superposition of momentum/position ('mass entangled' states) are motivated as a probe of the interface between quantum mechanics and gravity."
+  },
+  {
+   "id": "R07",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The simplest mass-entangled state is |A,←⟩|B,→⟩ + |B,←⟩|A,→⟩, which cannot be verified because there is no feasible way to mix the A and B atoms."
+  },
+  {
+   "id": "R08",
+   "kind": "method",
+   "weight": 1,
+   "text": "A four-mode hyperentangled state in momentum and mass (A and B swapped across ↖↗ and ↙↘ pairs) is considered but is also unverifiable since it requires mixing masses."
+  },
+  {
+   "id": "R09",
+   "kind": "equation",
+   "weight": 3,
+   "text": "The target state, obtained by freezing out mass entanglement, is |ψ⟩ = |A↖⟩|B↗⟩ + |A↙⟩|B↘⟩, with A = 3He* and B = 4He*."
+  },
+  {
+   "id": "R10",
+   "kind": "method",
+   "weight": 2,
+   "text": "3He* is prepared as a degenerate Fermi gas and 4He* as a BEC, overlapping in a harmonic trap that is then switched off."
+  },
+  {
+   "id": "R11",
+   "kind": "method",
+   "weight": 3,
+   "text": "A two-photon Bragg pulse puts the 4He* atoms into an equal superposition of momenta ±p_k, with p_k = ħ(k2 − k1), while the 3He* atoms remain at rest."
+  },
+  {
+   "id": "R12",
+   "kind": "method",
+   "weight": 3,
+   "text": "s-wave collisions between individual 3He* and 4He* atoms produce two pairs of scattering halos (upper for +p_k, lower for −p_k), with each 3He* atom having a 4He* partner at the diametrically opposite point of the corresponding halo."
+  },
+  {
+   "id": "R13",
+   "kind": "method",
+   "weight": 1,
+   "text": "4He*–4He* scattering at zero centre-of-mass momentum is absent because no 4He* atoms remain at rest; 4He* scattering between +p_k and −p_k produces a much larger halo outside the analysis region."
+  },
+  {
+   "id": "R14",
+   "kind": "equation",
+   "weight": 3,
+   "text": "The pair production is described by a Bose–Fermi four-wave-mixing Hamiltonian H_FWM = Σ_p ħζ(b_p† f_p'† + b_p f_p'), with p + p' = p_k and energy conservation, ζ set by scattering length and density."
+  },
+  {
+   "id": "R15",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Pauli exclusion for the fermionic 3He* forbids more than one pair in the same momentum mode, so each scattering direction is a two-mode squeezed vacuum with at most one pair."
+  },
+  {
+   "id": "R16",
+   "kind": "equation",
+   "weight": 2,
+   "text": "Each halo state is approximately Σ_p(|0⟩|0⟩ + ζ̃|1⟩|1⟩) with ζ̃ = iζt."
+  },
+  {
+   "id": "R17",
+   "kind": "method",
+   "weight": 2,
+   "text": "The total upper×lower state contains vacuum, single-pair upper, single-pair lower and a two-pair term ∝ ζ̃²; since ζ ≪ 1 the two-pair term is neglected and single-pair events are post-selected."
+  },
+  {
+   "id": "R18",
+   "kind": "method",
+   "weight": 2,
+   "text": "Momenta are chosen with p − q = p_k, which guarantees p' − q' = p_k for the partner atoms, giving a common vertical momentum transfer for both species so one Bragg geometry works as mirror and beam splitter."
+  },
+  {
+   "id": "R19",
+   "kind": "method",
+   "weight": 1,
+   "text": "Cylindrical symmetry of the halos allows many independent pair sets in different azimuthal directions to be analysed simultaneously, increasing the data rate."
+  },
+  {
+   "id": "R20",
+   "kind": "method",
+   "weight": 3,
+   "text": "Independent Bragg pulses exploit the distinct 2³S1→2³P0 transition frequencies of 3He* (276.7322 THz) and 4He* (276.6986 THz), each laser resonant with one isotope and detuned from the other."
+  },
+  {
+   "id": "R21",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The Bragg unitary maps |↑⟩ → cos(θ/2)|↑⟩ − i e^{iφ} sin(θ/2)|↓⟩ and |↓⟩ → −i e^{−iφ} sin(θ/2)|↑⟩ + cos(θ/2)|↓⟩, with θ = Ωt."
+  },
+  {
+   "id": "R22",
+   "kind": "method",
+   "weight": 2,
+   "text": "θ = π gives a momentum mirror and θ = π/2 a 50:50 beam splitter; φ is the relative phase between the two Bragg beams and sets the Bell-test phase."
+  },
+  {
+   "id": "R23",
+   "kind": "method",
+   "weight": 3,
+   "text": "Sequence: mirror (π) pulses on both species at t1 reverse momenta so the separated modes reoverlap at t2, where π/2 beam-splitter pulses with phases φA and φB are applied."
+  },
+  {
+   "id": "R24",
+   "kind": "result",
+   "weight": 3,
+   "text": "Joint detection probabilities are P = [1 ± cos(φA + φB)]/4, with minus for (↖,↗) and (↙,↘) and plus for the crossed pairs."
+  },
+  {
+   "id": "R25",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The probabilities are measured via a second-order correlation function g(2) between A and B number densities, integrated over azimuthal angle."
+  },
+  {
+   "id": "R26",
+   "kind": "equation",
+   "weight": 3,
+   "text": "The Bell correlator is E = g↖↗ + g↙↘ − g↖↘ − g↙↗, with momentum observables of eigenvalues ±1."
+  },
+  {
+   "id": "R27",
+   "kind": "equation",
+   "weight": 2,
+   "text": "E = [(1 − cos(φA+φB))/2] cos(θA − θB) + [(1 + cos(φA+φB))/2] cos(θA + θB), which reduces to cos(θA + θB) for φA = φB = 0."
+  },
+  {
+   "id": "R28",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The CHSH parameter is S = E(φA,φB) − E(φA,φB') + E(φA',φB) + E(φA',φB')."
+  },
+  {
+   "id": "R29",
+   "kind": "result",
+   "weight": 3,
+   "text": "With phase sums π/4, 3π/4, 7π/4 and 9π/4, each term contributes 1/√2 and the ideal S = 2√2, exceeding the local-realist bound of 2."
+  },
+  {
+   "id": "R30",
+   "kind": "method",
+   "weight": 3,
+   "text": "Numerical simulation uses the split-step operator method to solve the time-dependent Schrödinger equation for the two-particle 3He*/4He* wavefunction, including Bragg pulses and collisions."
+  },
+  {
+   "id": "R31",
+   "kind": "method",
+   "weight": 2,
+   "text": "The two-particle wavefunction is discretised on a 2D⊗2D grid in coordinates (x3, z3, x4, z4)."
+  },
+  {
+   "id": "R32",
+   "kind": "equation",
+   "weight": 1,
+   "text": "The symmetric split-step e^{−iH_r dt/2ħ} e^{−iH_p dt/ħ} e^{−iH_r dt/2ħ} has O(dt³) error, with H_p = p²/2m and H_r containing s-wave scattering and Bragg potentials."
+  },
+  {
+   "id": "R33",
+   "kind": "method",
+   "weight": 1,
+   "text": "Simulation time step 0.1 μs, 121 grid points per dimension, spatial resolution 0.5 μm and momentum resolution 0.066 ħk."
+  },
+  {
+   "id": "R34",
+   "kind": "method",
+   "weight": 1,
+   "text": "A run of the ~1.2 ms experiment takes ~10 hours on a standard desktop with ~4 GB per wavefunction array."
+  },
+  {
+   "id": "R35",
+   "kind": "method",
+   "weight": 1,
+   "text": "Simulation parameters: Bragg pulse durations 50 μs (3He*) and 66 μs (4He*), intensities ~0.1 mW/mm², interspecies scattering length a34 = 29 nm."
+  },
+  {
+   "id": "R36",
+   "kind": "method",
+   "weight": 1,
+   "text": "The Bragg potential is modelled as V_B(t) cos(2k·x − δt − φ)."
+  },
+  {
+   "id": "R37",
+   "kind": "result",
+   "weight": 2,
+   "text": "Simulated momentum distributions show s-wave halos for both species, and the initial state shows strong back-to-back correlations with E = 0.94."
+  },
+  {
+   "id": "R38",
+   "kind": "result",
+   "weight": 3,
+   "text": "The simulated E(θA,θB) closely follows the quantum prediction cos(θA + θB), indicating sufficient coherence (halo width, coherence length and time) for a Bell test."
+  },
+  {
+   "id": "R39",
+   "kind": "result",
+   "weight": 3,
+   "text": "The simulation yields a fitted cosine amplitude A = 0.865(4) and a CHSH value S = 2.46."
+  },
+  {
+   "id": "R40",
+   "kind": "method",
+   "weight": 2,
+   "text": "Detection uses a far-field MCP delay-line detector with single-atom 3D resolution; atoms fall about 0.85 m and the interferometer spans ~100 μm."
+  },
+  {
+   "id": "R41",
+   "kind": "method",
+   "weight": 1,
+   "text": "A magnetic field gradient during free fall can spatially separate the two species at the detector."
+  },
+  {
+   "id": "R42",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Spacelike separation could in principle be enforced by using only two diametrically opposite modes per species with independent random setting choices, but is technically very challenging."
+  },
+  {
+   "id": "R43",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "The proposal does not aim at a loophole-free Bell test, noting photonic loophole-free tests took over 30 years after the first CHSH demonstration."
+  },
+  {
+   "id": "R44",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "Unsimulated degradations include finite halo mode occupancy and detector resolution (counting non-entangled pairs), imperfect Bragg pulses and stray magnetic gradients causing mass-dependent trajectory divergence and decoherence."
+  },
+  {
+   "id": "R45",
+   "kind": "caveat",
+   "weight": 1,
+   "text": "Detector quantum efficiency alone does not limit S since only correlated pairs are used, though it can worsen finite-occupancy effects; low mode occupancy and suitable bin sizes mitigate these."
+  },
+  {
+   "id": "R46",
+   "kind": "result",
+   "weight": 3,
+   "text": "Scaling by the previously measured amplitude A_m = 0.86(3) gives A_exp = 0.74(3) and a worst-case S_exp = 2.12(7), still above 2."
+  },
+  {
+   "id": "R47",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The setup could test the weak equivalence principle with entangled test masses, with independently set times T_A, T_B in Δφ_WEP = g_A|p_A|T_A²/ħ + g_B|p_B|T_B²/ħ."
+  },
+  {
+   "id": "R48",
+   "kind": "result",
+   "weight": 2,
+   "text": "With T = 50 ms and N = 10⁴ runs the gravitational sensitivity is ~5×10⁻⁷, giving Eötvös parameter η ≈ 5×10⁻⁸; T = 1 s gives η ≈ 10⁻¹⁰, well short of the state-of-art η < 10⁻¹³."
+  },
+  {
+   "id": "R49",
+   "kind": "claim",
+   "weight": 1,
+   "text": "Using two pairs scattered in the same direction allows Hong–Ou–Mandel interference with both a bosonic dip and a fermionic peak in one experiment."
+  },
+  {
+   "id": "R50",
+   "kind": "claim",
+   "weight": 2,
+   "text": "A Bell violation would show non-local correlations between momenta of masses that source spacetime curvature and could bound gravity-induced collapse models (Diósi–Penrose) more tightly than photon or internal-state tests; it does not probe gravitons or gravitationally mediated entanglement."
+  }
+ ],
+ "author": "queue"
+}

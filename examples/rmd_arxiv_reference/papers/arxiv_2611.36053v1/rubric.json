@@ -1,0 +1,305 @@
+{
+ "items": [
+  {
+   "id": "R01",
+   "kind": "framing",
+   "weight": 3,
+   "text": "The paper reports a violation of the Bell-CHSH inequality using time-energy entangled photon pairs distributed over a 10.2 km urban free-space link."
+  },
+  {
+   "id": "R02",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Most previous Bell tests used polarization-entangled photons because of their experimental accessibility and high interference contrast."
+  },
+  {
+   "id": "R03",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Violating a Bell inequality certifies entanglement without assumptions on the measurement devices or on the Hilbert-space dimension."
+  },
+  {
+   "id": "R04",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Continuous degrees of freedom such as time-energy can be discretised into high-dimensional Hilbert spaces, promising higher key rates per detected pair and intrinsic noise resistance for long-distance and satellite quantum communication."
+  },
+  {
+   "id": "R05",
+   "kind": "framing",
+   "weight": 1,
+   "text": "For continuous degrees of freedom, Bell tests are especially important because the discretisation process opens exploitable assumptions absent in inherently finite-dimensional systems."
+  },
+  {
+   "id": "R06",
+   "kind": "method",
+   "weight": 2,
+   "text": "Time-energy entanglement is probed with a Franson interferometer: two imbalanced Mach-Zehnder interferometers, requiring the photon coherence time to be much shorter than the interferometer imbalance."
+  },
+  {
+   "id": "R07",
+   "kind": "framing",
+   "weight": 1,
+   "text": "Time-energy entanglement arises naturally in continuous-wave pumped spontaneous parametric down-conversion and supports high-dimensional encoding."
+  },
+  {
+   "id": "R08",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Long-distance Franson links are hard because of phase drifts, atmospheric turbulence, and accidental coincidences that erode Bell correlations."
+  },
+  {
+   "id": "R09",
+   "kind": "claim",
+   "weight": 2,
+   "text": "A Bell violation rules out almost any hardware-based attack, placing entanglement-based QKD in a partially device-independent regime."
+  },
+  {
+   "id": "R10",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "Full device independence is not achieved: long-distance links need coincidence postselection, so the fair-sampling assumption (detection loophole) remains open."
+  },
+  {
+   "id": "R11",
+   "kind": "claim",
+   "weight": 1,
+   "text": "No assumptions are needed on the intrinsic dimensionality, the discretisation procedure, or the unbiasedness of the measurement settings."
+  },
+  {
+   "id": "R12",
+   "kind": "framing",
+   "weight": 2,
+   "text": "The same 10.2 km free-space channel and phase-stable architecture were previously used for proof-of-principle (high-dimensional) QKD; this work modifies it for a direct Bell test."
+  },
+  {
+   "id": "R13",
+   "kind": "method",
+   "weight": 3,
+   "text": "What is new: the interferometric phase is actively and continuously scanned without interrupting data acquisition, with no coincidence-frame binning."
+  },
+  {
+   "id": "R14",
+   "kind": "method",
+   "weight": 2,
+   "text": "The pump is a continuous-wave diode laser at 404.53 nm locked to a potassium-39 transition."
+  },
+  {
+   "id": "R15",
+   "kind": "method",
+   "weight": 2,
+   "text": "The pump drives a 30 mm type-II PPKTP crystal in a bidirectionally pumped Sagnac loop, giving spectrally degenerate photon pairs at 808.9 nm."
+  },
+  {
+   "id": "R16",
+   "kind": "method",
+   "weight": 1,
+   "text": "The long crystal gives a narrow single-photon coherence time of about 3 ps, ensuring high visibility through pair indistinguishability."
+  },
+  {
+   "id": "R17",
+   "kind": "method",
+   "weight": 2,
+   "text": "One photon is measured locally at Alice; its partner is sent to Bob over the 10.2 km free-space channel across urban airspace."
+  },
+  {
+   "id": "R18",
+   "kind": "method",
+   "weight": 1,
+   "text": "Telescopes are mounted on computer-controlled hexapods: a 350 mm Newtonian at Alice and a 254 mm Cassegrain at Bob."
+  },
+  {
+   "id": "R19",
+   "kind": "method",
+   "weight": 1,
+   "text": "The telescopes track bidirectional 532 nm beacons to keep pointing errors below 5 microradians."
+  },
+  {
+   "id": "R20",
+   "kind": "result",
+   "weight": 2,
+   "text": "The average link attenuation is 23-25 dB under urban seeing conditions."
+  },
+  {
+   "id": "R21",
+   "kind": "method",
+   "weight": 2,
+   "text": "Each station has a free-space Mach-Zehnder interferometer with path-length difference 80.8 cm, corresponding to 2.7 ns delay."
+  },
+  {
+   "id": "R22",
+   "kind": "method",
+   "weight": 1,
+   "text": "Bob's long interferometer arm contains two cascaded 4f imaging systems to suppress turbulence-induced wavefront distortion."
+  },
+  {
+   "id": "R23",
+   "kind": "method",
+   "weight": 2,
+   "text": "The interferometers are actively phase-stabilised with a 780.23 nm laser locked to a rubidium-87 transition, independent of the pump, using fringe signals to drive piezo-mounted mirrors."
+  },
+  {
+   "id": "R24",
+   "kind": "result",
+   "weight": 1,
+   "text": "The phase stabilisation achieves sub-microradian phase noise over the 1-100 s band."
+  },
+  {
+   "id": "R25",
+   "kind": "method",
+   "weight": 2,
+   "text": "The phase is tuned deterministically by rotating/tilting a plate in the stabilisation (780 nm) beam path, which sets the interferometer phase at the 808.9 nm quantum wavelength."
+  },
+  {
+   "id": "R26",
+   "kind": "method",
+   "weight": 1,
+   "text": "Detection uses free-running silicon SPADs with about 70% detection efficiency and dark-count rates below 1400 Hz."
+  },
+  {
+   "id": "R27",
+   "kind": "method",
+   "weight": 1,
+   "text": "Time tags have 1 ps resolution; the stations' clocks are synchronised to about 20 ps using two GPS-disciplined rubidium clocks plus real-time cross-correlation of the photon arrival-time streams."
+  },
+  {
+   "id": "R28",
+   "kind": "method",
+   "weight": 1,
+   "text": "Bob sends his time tags and basis settings back to Alice over a radio-frequency link, where coincidences and S are evaluated."
+  },
+  {
+   "id": "R29",
+   "kind": "method",
+   "weight": 2,
+   "text": "Unlike earlier high-dimensional demonstrations, the analysis is restricted to two-dimensional time-bin encoding, with coincidences counted in a single 1 ns window."
+  },
+  {
+   "id": "R30",
+   "kind": "method",
+   "weight": 2,
+   "text": "Alice's nonlocal phase was scanned over slightly more than 3pi/4 in adaptive steps: 2 degrees in the wings and 0.5 degrees near the maximal-violation settings."
+  },
+  {
+   "id": "R31",
+   "kind": "method",
+   "weight": 1,
+   "text": "Each phase point was integrated for 30 s, and the lock was verified before moving on."
+  },
+  {
+   "id": "R32",
+   "kind": "method",
+   "weight": 2,
+   "text": "The full scan was done with Bob's phase at its nominal (lowest, plate at 0 degrees) value and repeated with Bob's phase shifted by pi/2."
+  },
+  {
+   "id": "R33",
+   "kind": "equation",
+   "weight": 2,
+   "text": "Correlation function: E(phi_A,phi_B) = <psi| sigma_phi_A tensor sigma_phi_B |psi>."
+  },
+  {
+   "id": "R34",
+   "kind": "equation",
+   "weight": 1,
+   "text": "Measurement operator: sigma_phi = sin(phi) sigma_x + cos(phi) sigma_z."
+  },
+  {
+   "id": "R35",
+   "kind": "equation",
+   "weight": 2,
+   "text": "Experimental correlation from coincidences between Alice's detectors 1,2 and Bob's 3,4: [CC(1,3)+CC(2,4)-CC(1,4)-CC(2,3)] / [CC(1,3)+CC(2,4)+CC(1,4)+CC(2,3)]."
+  },
+  {
+   "id": "R36",
+   "kind": "equation",
+   "weight": 3,
+   "text": "CHSH parameter: S = |E(phi_A,phi_B) - E(phi_A,phi_B') + E(phi_A',phi_B) + E(phi_A',phi_B')|, with local-realistic bound 2."
+  },
+  {
+   "id": "R37",
+   "kind": "result",
+   "weight": 1,
+   "text": "A residual phase offset from reflections in the beam path shifts the x-axis of the fringe plots but does not degrade the data."
+  },
+  {
+   "id": "R38",
+   "kind": "result",
+   "weight": 1,
+   "text": "Cosine fits show the actual phase shift between Bob's two settings is 0.53 pi rather than the intended pi/2."
+  },
+  {
+   "id": "R39",
+   "kind": "method",
+   "weight": 1,
+   "text": "Four measured data points (not fitted values) were selected from the scans to evaluate S in a black-box manner; the sinusoidal fits serve only as guides to the eye."
+  },
+  {
+   "id": "R40",
+   "kind": "result",
+   "weight": 3,
+   "text": "The measured CHSH parameter is S = 2.26 +/- 0.06."
+  },
+  {
+   "id": "R41",
+   "kind": "result",
+   "weight": 3,
+   "text": "S exceeds the local-realistic bound of 2 by 4.3 standard deviations."
+  },
+  {
+   "id": "R42",
+   "kind": "result",
+   "weight": 3,
+   "text": "The raw two-photon interference visibility, averaged over the phase scan, is 78%."
+  },
+  {
+   "id": "R43",
+   "kind": "claim",
+   "weight": 2,
+   "text": "The result uses no background or accidental subtraction; all detector clicks within the 1 ns coincidence window are counted."
+  },
+  {
+   "id": "R44",
+   "kind": "result",
+   "weight": 2,
+   "text": "Because 2 - S is a tight entanglement witness for the chosen settings, entanglement is confirmed at over 14 sigma."
+  },
+  {
+   "id": "R45",
+   "kind": "method",
+   "weight": 1,
+   "text": "Error bars come from Poissonian counting statistics combined with shot-to-shot intensity fluctuations of the free-space channel."
+  },
+  {
+   "id": "R46",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "Visibility and S are limited mainly by multi-pair emission, detector afterpulsing and dark counts, residual phase noise, optical imperfections, background light, and spatial misalignment."
+  },
+  {
+   "id": "R47",
+   "kind": "caveat",
+   "weight": 1,
+   "text": "Further degradation comes from non-ideal beam-splitter ratios, scattering losses, and incomplete turbulence compensation."
+  },
+  {
+   "id": "R48",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Time-energy entanglement is shown to be robust under real atmospheric turbulence at metropolitan scale, with link parameters (loss) emulating satellite-based phase-time encoded quantum communication."
+  },
+  {
+   "id": "R49",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "The experiment tests only the binary (two-dimensional) aspect of entanglement; combining full Bell tests with genuine high-dimensional encoding in Franson setups is left for future work."
+  },
+  {
+   "id": "R50",
+   "kind": "claim",
+   "weight": 1,
+   "text": "Higher detection efficiency, e.g. via adaptive optics and superconducting nanowire detectors, could move the setup toward the loophole-free regime, and the deterministic phase scanning could enable dynamic high-dimensional protocols."
+  }
+ ],
+ "author": "queue"
+}

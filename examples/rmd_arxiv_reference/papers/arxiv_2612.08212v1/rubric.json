@@ -1,0 +1,305 @@
+{
+ "items": [
+  {
+   "id": "R01",
+   "kind": "framing",
+   "weight": 3,
+   "text": "The paper introduces 'interaction-protected entanglement': entanglement of an initial state certified by measurement statistics that no initially separable state can reproduce even when an arbitrary, unknown quantum channel acts between the measurements."
+  },
+  {
+   "id": "R02",
+   "kind": "framing",
+   "weight": 3,
+   "text": "The framework relaxes the standard assumption of entanglement witnesses that the measured subsystems stay decoupled (non-interacting) throughout the measurement process."
+  },
+  {
+   "id": "R03",
+   "kind": "framing",
+   "weight": 2,
+   "text": "Motivation: in many-body platforms such as trapped ions, cold atoms and solid-state systems the subsystems stay coupled during the measurement sequence, so interactions between measurement events can create correlations that mimic entanglement."
+  },
+  {
+   "id": "R04",
+   "kind": "framing",
+   "weight": 1,
+   "text": "Unlike process-matrix or pseudo-density-matrix (density matrices in time) approaches, which characterize the dynamics, the goal here is to establish whether entanglement was present before the evolution began."
+  },
+  {
+   "id": "R05",
+   "kind": "method",
+   "weight": 3,
+   "text": "Scenario: Alice first makes an instantaneous projective measurement on the initial shared state, the post-measurement state then evolves under a general quantum channel C (e.g. Hamiltonian evolution e^{-itH}), and Bob measures his subsystem afterwards."
+  },
+  {
+   "id": "R06",
+   "kind": "method",
+   "weight": 2,
+   "text": "Assumptions: the channel is memoryless, fixed and independent of Alice's measurement choice; all communication from Alice to Bob passes through this channel; Bob's measurement choice is independent of Alice's; measurement rounds are independent."
+  },
+  {
+   "id": "R07",
+   "kind": "equation",
+   "weight": 2,
+   "text": "The joint probability is P_ab(A,B) = Tr[(pi_a^A ⊗ 1) C^†(1 ⊗ pi_b^B) (pi_a^A ⊗ 1) rho], with C^† the unital adjoint channel; for C = identity it reduces to the usual Tr[pi_a ⊗ pi_b rho]."
+  },
+  {
+   "id": "R08",
+   "kind": "equation",
+   "weight": 2,
+   "text": "For dichotomic (±1) observables the sequential correlator is <AB> = Re Tr[(A ⊗ 1) C^†(1 ⊗ B) rho], reducing to Tr[A ⊗ B rho] for the identity channel."
+  },
+  {
+   "id": "R09",
+   "kind": "method",
+   "weight": 1,
+   "text": "A signalling channel can in principle be revealed by violation of the non-signalling constraint sum_a P_ab(A,B) = P_b(B)."
+  },
+  {
+   "id": "R10",
+   "kind": "method",
+   "weight": 3,
+   "text": "Lemma 1: for an initial pure product state |psi>|phi>, the statistics equal those of Alice's single system measured sequentially, P_ab = <psi| pi_a C~^†(pi_b) pi_a |psi>, with an effective single-system channel C~ that depends on |phi>."
+  },
+  {
+   "id": "R11",
+   "kind": "method",
+   "weight": 1,
+   "text": "The effective channel has Kraus operators K~_ij = (<j| ⊗ 1) K_i (1 ⊗ |phi>) and is trace preserving; Bob's initial state acts like an environment that may control the evolution but is not read out."
+  },
+  {
+   "id": "R12",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "The set of statistics explainable by separable initial states plus a channel may be non-convex (it is convex over states for a fixed channel, but not over channels); the authors witness its convex hull, which allows shared classical randomness."
+  },
+  {
+   "id": "R13",
+   "kind": "method",
+   "weight": 2,
+   "text": "For two qubits, all extremal qubit channels (up to unitaries) are parametrized by two angles u, v via two Kraus operators K_+ and K_- built from cos(u/2), sin(u/2), cos(v/2), sin(v/2) and Pauli matrices."
+  },
+  {
+   "id": "R14",
+   "kind": "result",
+   "weight": 3,
+   "text": "Proposition 1: if S_1 = <X1X2> + <Y1Y2> + <Z1Z2> < -3/2, the data must come from an entangled initial state regardless of the inter-measurement interaction."
+  },
+  {
+   "id": "R15",
+   "kind": "equation",
+   "weight": 2,
+   "text": "For separable initial states the correlators take the form <XX> = cos u, <YY> = cos v, <ZZ> = cos(u - v), independent of Alice's state; the sum is minimized at u = 4pi/3, v = 2pi/3, giving -3/2."
+  },
+  {
+   "id": "R16",
+   "kind": "result",
+   "weight": 2,
+   "text": "The minimum S_1 = -3 is reached by the singlet with no evolution, while the static (no-interaction) separable bound is -1, from the singlet-fraction witness XX + YY + ZZ = 2 SWAP - 1."
+  },
+  {
+   "id": "R17",
+   "kind": "claim",
+   "weight": 2,
+   "text": "Data with -3/2 <= S_1 < -1 certify entanglement only in the static scenario; once an inter-measurement channel is allowed they no longer do."
+  },
+  {
+   "id": "R18",
+   "kind": "result",
+   "weight": 2,
+   "text": "Counterexample: the separable state [(1+X)/2 ⊗ (1 - (X+Z)/sqrt2)]/2 with a CNOT channel gives S_1 = -sqrt2 < -1 without any of the involved XX, YY, ZZ statistics violating the non-signalling constraint."
+  },
+  {
+   "id": "R19",
+   "kind": "claim",
+   "weight": 1,
+   "text": "Hence the nonlocal character of the channel can remain hidden in the observed correlations, which is why a witness valid regardless of detectable signalling (Proposition 1) is useful."
+  },
+  {
+   "id": "R20",
+   "kind": "result",
+   "weight": 2,
+   "text": "Corollary 2 (basis-independent witness): with singular values s1 >= s2 >= s3 of the 3x3 correlation matrix Gamma, entanglement is certified if -s1 - s2 + sign(det Gamma) s3 < -3/2."
+  },
+  {
+   "id": "R21",
+   "kind": "method",
+   "weight": 1,
+   "text": "The basis-independent form follows because S_1 = Tr(O1 Gamma O2^T) depends only on the relative rotation R = O2^T O1 in SO(3), optimized via the singular value decomposition of Gamma."
+  },
+  {
+   "id": "R22",
+   "kind": "method",
+   "weight": 2,
+   "text": "The equivalent witness S_1' = -<XX> + <YY> - <ZZ> < -3/2 (maximally violated by |phi+>) is invariant under U ⊗ U*, so it can be measured with Haar-random conjugate local unitaries (a 2-design suffices), avoiding precise calibration of X, Y, Z axes."
+  },
+  {
+   "id": "R23",
+   "kind": "method",
+   "weight": 3,
+   "text": "For dimension d, the authors define a matching-outcomes game: Alice measures in a Haar-random basis and Bob in its complex-conjugate basis; L is the Haar average of the matching probability P_match = sum_a P_aa(A, A^T)."
+  },
+  {
+   "id": "R24",
+   "kind": "result",
+   "weight": 2,
+   "text": "The maximally entangled state (1/sqrt d) sum_i |ii> gives L = 1 in the static case, since it is perfectly correlated in any pair of conjugate bases."
+  },
+  {
+   "id": "R25",
+   "kind": "claim",
+   "weight": 2,
+   "text": "For a separable initial state, perfect matching would require the effective channel to be the transposition map, which is not completely positive, so the separable value is strictly below 1."
+  },
+  {
+   "id": "R26",
+   "kind": "result",
+   "weight": 3,
+   "text": "Theorem 1: the maximal game value for a separable initial state with arbitrary evolution is L* = 3/(d+2) for d <= 5 and L* = 2(d + 2 sqrt(d-1))/((d+1)(d+2)) for d >= 5, the two coinciding at d = 5."
+  },
+  {
+   "id": "R27",
+   "kind": "method",
+   "weight": 2,
+   "text": "The proof casts the maximization as an SDP over the channel's Choi operator J: maximize Tr(J W0) subject to J >= 0 and Tr_2 J = 1, where W0 comes from the partially transposed three-copy symmetric-subspace projector with Alice's state fixed to |0>."
+  },
+  {
+   "id": "R28",
+   "kind": "result",
+   "weight": 2,
+   "text": "The static separable value (no interaction) of the game is 2/(d+1), attained by product states |c>|c>*."
+  },
+  {
+   "id": "R29",
+   "kind": "claim",
+   "weight": 2,
+   "text": "For large d the ratio L*(d+1)/2 tends to 1, so the advantage that interaction gives separable states over the static scenario becomes negligible in high dimension."
+  },
+  {
+   "id": "R30",
+   "kind": "result",
+   "weight": 1,
+   "text": "The optimal channels are given explicitly (one form for d <= 5, another for d >= 5) and act as approximations of transposition tailored to the initial state |0>."
+  },
+  {
+   "id": "R31",
+   "kind": "result",
+   "weight": 2,
+   "text": "The best structural physical approximation of the transpose, C(rho) = (rho^T + 1)/(d+1), yields only L = 2/(d+1) for any initial state, no better than the static separable value."
+  },
+  {
+   "id": "R32",
+   "kind": "result",
+   "weight": 3,
+   "text": "Corollary 3: a pure state is detectable if the sum of square roots of its Schmidt coefficients exceeds sqrt((2d+1)/(d+2)) for d <= 5, or sqrt((d - 2 + 4 sqrt(d-1))/(d+2)) for d >= 5, using conjugation with respect to its Schmidt basis."
+  },
+  {
+   "id": "R33",
+   "kind": "equation",
+   "weight": 2,
+   "text": "For a pure state with Schmidt coefficients lambda_i the static game value is L = (1 + (sum_i sqrt(lambda_i))^2)/(d+1)."
+  },
+  {
+   "id": "R34",
+   "kind": "result",
+   "weight": 3,
+   "text": "Schmidt rank 2 suffices: a maximally entangled state on any 2-dimensional subspace (sum sqrt(lambda) = sqrt2) beats the bound for all d, so low-dimensional entanglement is protected even against arbitrarily high-dimensional separable states and evolutions."
+  },
+  {
+   "id": "R35",
+   "kind": "equation",
+   "weight": 1,
+   "text": "For mixed states the detection condition is (1 + sum_{i,j} <ii|rho|jj>)/(d+1) > L*."
+  },
+  {
+   "id": "R36",
+   "kind": "caveat",
+   "weight": 3,
+   "text": "PPT (positive partial transpose) entangled states can never be detected by the game, because for them the value is at most 2/(d+1)."
+  },
+  {
+   "id": "R37",
+   "kind": "result",
+   "weight": 2,
+   "text": "For isotropic states p|Psi+><Psi+| + (1-p)1/d^2 (separable iff PPT), the paper plots for several d the range of p certified as interaction-protected (Fig. 4b)."
+  },
+  {
+   "id": "R38",
+   "kind": "result",
+   "weight": 2,
+   "text": "The d = 5 state (3|00> + 2 sum_{j>0} |jj>)/5 prepared in a trapped-ion experiment with reported fidelity 93.7(3)% lies well above the threshold for interaction-protected entanglement."
+  },
+  {
+   "id": "R39",
+   "kind": "result",
+   "weight": 1,
+   "text": "In d = 5, for mixtures of |Psi+>, |Psi_5> and white noise, the detection boundary is the line from (w_1, w_5, w_+) = (143/203, 60/203, 0) to (5/7, 0, 2/7)."
+  },
+  {
+   "id": "R40",
+   "kind": "claim",
+   "weight": 1,
+   "text": "Any state with a separable admixture of weight lambda > 0 has game value at most lambda L* + 1 - lambda < 1, by linearity of the matching probability."
+  },
+  {
+   "id": "R41",
+   "kind": "claim",
+   "weight": 1,
+   "text": "The optimal winning probability is noted to be connected to the maximal teleportation fidelity."
+  },
+  {
+   "id": "R42",
+   "kind": "method",
+   "weight": 3,
+   "text": "Haar randomness enters only through the (partially transposed) third moment of the basis distribution, so projective/unitary 3-designs suffice, e.g. n-qubit stabilizer bases for d = 2^n; approximate designs suffice since the bound is away from 1."
+  },
+  {
+   "id": "R43",
+   "kind": "equation",
+   "weight": 2,
+   "text": "In a stabilizer basis the matching operator is M = (1/2^n) sum_{g in S} g ⊗ g*, and averaging over stabilizer bases gives L = (1/2^n)(1 + (1/(2^n+1)) sum_{h in P_n} <h ⊗ h*>) <= L*, with P_n the non-identity Pauli strings."
+  },
+  {
+   "id": "R44",
+   "kind": "result",
+   "weight": 1,
+   "text": "This yields a Pauli-measurement witness: sum_h <h ⊗ h*> <= 2(d^2-1)/(d+2) for d <= 5 and (d^2 + 4d sqrt(d-1) - 3d - 2)/(d+2) for d >= 5 for separable initial states."
+  },
+  {
+   "id": "R45",
+   "kind": "result",
+   "weight": 2,
+   "text": "Sanity check: for two qubits L = (3 + <XX> - <YY> + <ZZ>)/6 <= 3/4, matching L* = 3/4 at d = 2 and the -3/2 bound of Proposition 1."
+  },
+  {
+   "id": "R46",
+   "kind": "method",
+   "weight": 2,
+   "text": "Multiqubit extension: N qubits, Alice and Bob each access one qubit at a time to estimate two-body correlators, in separate runs; each pair (i,j) has its own channel C_ij, treated independently without global-compatibility constraints, giving a more conservative witness."
+  },
+  {
+   "id": "R47",
+   "kind": "result",
+   "weight": 3,
+   "text": "Proposition 2: if sum_i (<X_iX_{i+1}> + <Y_iY_{i+1}> + <Z_iZ_{i+1}>) < -(3/2)N on a ring, the data require an initially entangled (not fully separable) state regardless of the channels; the static full-separability bound is -N."
+  },
+  {
+   "id": "R48",
+   "kind": "result",
+   "weight": 2,
+   "text": "The periodic Heisenberg chain ground-state energy (1 - 4 ln 2)N (about -1.77N) lies below -(3/2)N, so its ground state and low-energy states below -(3/2)N show interaction-protected entanglement."
+  },
+  {
+   "id": "R49",
+   "kind": "claim",
+   "weight": 1,
+   "text": "The multiqubit witness extends to data-driven local bases and to other graphs/topologies, where the separable bound may increase because each site's state has less freedom across edges."
+  },
+  {
+   "id": "R50",
+   "kind": "caveat",
+   "weight": 2,
+   "text": "Bounds assume completely arbitrary dynamics; the authors suggest future work on how physically motivated constraints on the dynamics modify them, and on certifying Bell correlations in such dynamical scenarios."
+  }
+ ],
+ "author": "queue"
+}

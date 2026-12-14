@@ -1,0 +1,57 @@
+{
+ "arxiv_2411.08356v4": {
+  "label": "2411.08356v4 (2024), Bell test proposal with helium atoms",
+  "group": "pre-cutoff",
+  "date": "2024-11"
+ },
+ "arxiv_2502.12392v2": {
+  "label": "2502.12392v2 (2025), Bell correlations of metastable helium",
+  "group": "pre-cutoff",
+  "date": "2025-02"
+ },
+ "arxiv_2611.36053v1": {
+  "label": "2611.36053, Bell test over 10.2 km free space",
+  "group": "field",
+  "date": "2026-11"
+ },
+ "arxiv_2612.03009v1": {
+  "label": "2612.03009, squeezed light from collective emission",
+  "group": "field",
+  "date": "2026-12"
+ },
+ "arxiv_2612.07575": {
+  "label": "2612.07575, QSDC with squeezed light",
+  "group": "field",
+  "date": "2026-12"
+ },
+ "arxiv_2612.08212v1": {
+  "label": "2612.08212, interaction-protected entanglement",
+  "group": "field",
+  "date": "2026-12"
+ },
+ "arxiv_2507.21211v1": {
+  "label": "2507.21211, nanoparticle Schrödinger cats (Nature; PW Top 10 2026)",
+  "group": "influential",
+  "date": "2025-07"
+ },
+ "arxiv_2601.16892v1": {
+  "label": "2601.16892, position verification with loophole-free Bell (Nature)",
+  "group": "influential",
+  "date": "2026-01"
+ },
+ "arxiv_2606.08870v1": {
+  "label": "2606.08870, Th-229 nuclear clock (PW Top 10 2026)",
+  "group": "influential",
+  "date": "2026-06"
+ },
+ "arxiv_2607.05193v1": {
+  "label": "2607.05193, first exosatellite (Nature; PW Top 10 2026)",
+  "group": "influential",
+  "date": "2026-07"
+ },
+ "arxiv_2607.20366v1": {
+  "label": "2607.20366, X(2370) glueball (PW Top 10 2026)",
+  "group": "influential",
+  "date": "2026-07"
+ }
+}
