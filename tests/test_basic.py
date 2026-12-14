@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import math
 import os
@@ -5,12 +7,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 EX = os.path.join(ROOT, "examples")
 
-from thoughtgauge import ncd, ratios, text, transcripts  # noqa: E402
+from thoughtgauge import ncd, ratios, rmd, text, transcripts  # noqa: E402
 
 
 class TestText(unittest.TestCase):
@@ -138,6 +141,32 @@ class TestRMD(unittest.TestCase):
             self.assertEqual(p.returncode, 0, p.stdout[-2000:] + p.stderr[-2000:])
             res = json.load(open(os.path.join(d, "papers", "sample_paper", "result.json")))
             self.assertEqual(sorted(res["curve"], key=int), ["0", "10", "20", "50", "100", "200", "500", "1000"])
+
+
+class TestJudgeParsing(unittest.TestCase):
+    """A judge answer whose outer JSON is broken keeps its scores; an incomplete one is rejected."""
+    RUBRIC = {'items': [{'id': 'R%02d' % i, 'kind': 'claim', 'weight': 1, 'text': 'made-up item %d' % i} for i in range(1, 11)]}
+
+    def grade(self, answer):
+        with tempfile.TemporaryDirectory() as d:
+            b = rmd.Backend('mock', d)
+            with mock.patch.object(rmd, 'mock_answer', return_value=answer), contextlib.redirect_stdout(io.StringIO()):
+                rmd.judge_batch(b, 'job', self.RUBRIC, 'text', [('doc00', 'rebuild')], d)
+            with open(os.path.join(d, 'doc00.json')) as f:
+                return json.load(f)['scores']
+
+    def test_broken_wrong_claims_keeps_scores(self):
+        scores = {'R%02d' % i: 0.5 for i in range(1, 11)}
+        # an invalid escape in wrong_claims breaks the outer object but not the inner scores
+        answer = '[{"doc": "doc00", "scores": %s, "wrong_claims": ["uses \\psi wrongly"]}]' % json.dumps(scores)
+        answer = answer.replace('\\\\psi', '\\psi')
+        with self.assertRaises(json.JSONDecodeError):
+            json.loads(answer)
+        self.assertEqual(self.grade(answer), scores)
+
+    def test_incomplete_scores_rejected(self):
+        with self.assertRaises(rmd.AnswerError):
+            self.grade('[{"doc": "doc00", "scores": {"R01": 1, "R02": 1}, "wrong_claims": ["uses \\psi"]}]')
 
 
 if __name__ == "__main__":

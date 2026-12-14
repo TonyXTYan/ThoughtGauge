@@ -601,6 +601,10 @@ def judge_batch(jdg, job_id, rubric, target, docs, outdir, with_reference=True):
         """Per-doc grades, or ValueError if any doc or most rubric ids are missing."""
         res = parse_json(ans)
         if isinstance(res, dict):
+            if len(todo) == 1 and any(i in res for i in ids):
+                # the outer JSON was broken (often a stray quote or LaTeX backslash in wrong_claims),
+                # so parse_json returned the inner scores object: use it, it is still complete or rejected below
+                res = {'doc': todo[0][0], 'scores': res}
             res = res.get('documents') or res.get('results') or [res]
         got = {r.get('doc'): r for r in res if isinstance(r, dict)}
         if len(todo) == 1 and len(got) == 1 and todo[0][0] not in got:
