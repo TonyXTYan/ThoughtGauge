@@ -17,8 +17,11 @@ thoughtgauge share path/to/log.jsonl   # one session, or a folder of them
 It prints a range, here for the made-up sessions in `examples/logs/`:
 
 ```
-At least 9.2% of the replies came from you, and at most 94%.
+Estimated share of the replies that traces to your words: 9.2% to 94%.
 ```
+
+This is a heuristic estimate of predictive information, relative to the chosen scorer and its
+control prompts. It is not a guarantee that so much of the text came from you.
 
 It runs on your machine, calls no API and needs nothing beyond Python. The range is wide
 because the default gauge compares spelling. A local language model reads higher and narrows it:
@@ -29,8 +32,8 @@ thoughtgauge share --model Qwen/Qwen3-0.6B-Base --backend torch
 ```
 
 `--files` also counts text written to files as output. `--json` prints numbers only, one line
-per session, so `thoughtgauge share --json >> my_share.jsonl` keeps a log. Keep one: your share
-can be read while the prompts are at hand, and not reliably from the finished text alone.
+per session, so `thoughtgauge share --json >> my_share.jsonl` keeps a log. Keep one: the
+estimate needs your prompts, and the finished text alone does not give them back.
 [What the range means](#what-the-range-means) says what it does and does not cover.
 
 ## All measures
@@ -122,30 +125,42 @@ Write S(.) for surprisal in bits under the scorer q. For a consistent model
 
 S(r|c) - S(r|c,p) = S(p|c) - S(p|c,r) <= S(p|c),
 
-so the bits of a reply that your prompt explains never exceed the bits you typed.
+so the credit q gives a prompt never exceeds the bits q says you typed. That is a statement about
+the scorer, not about what your words caused.
 
-- **At least:** the explained bits, summed over the session and divided by the bits of all its
-  output. A scorer that misses a reworded idea lowers this number, never raises it. It is the
-  lower of two readings, against no prompt and against made-up prompts of the same length, less
-  1.645 standard deviations of the luck of those made-up prompts.
-- **At most:** the bits you typed over the bits of the output, as if every one were new and
-  used. A stronger scorer predicts the model's prose better than it predicts you, so it puts
-  this number higher. The printed one is stretched to allow for that: 2.0 times for the
-  character gauge, 1.5 times for a language model.
+- **Low end:** the credited bits, summed over the session and divided by the bits of all its
+  output. It is the lower of two readings, against no prompt and against made-up prompts of the
+  same length, less 1.645 standard deviations of the luck of those made-up prompts.
+- **High end:** the bits you typed over the bits of the output, as if every one were new and
+  used, times a fitted factor: 2.0 for the character gauge, 1.5 for a language model. A stronger
+  scorer predicts the model's prose better than it predicts you, so it puts this end higher.
 
-How well it holds (Dec 2026, character gauge):
+**Neither end is a bound.** Let P be the model that really wrote the reply. On average
+
+E[S(r) - S(r|p)] = I_P(r;p) + D(P(r) || q(r)) - E_p D(P(r|p) || q(r|p)).
+
+The first term is what your words really carried. The last makes the scorer read low, as when an
+idea is reworded past recognition. The middle one makes it read high: if q expects a reply only after
+your prompt, but the model would have written it anyway, you get credit for nothing. The test suite has
+such a case, with zero true influence and a low end of 29%. Both errors vanish when the scorer is
+the model that wrote the reply.
+
+What was checked (Dec 2026, character gauge). These compare the range with known briefs and with
+other scorers. None of them measures what the words caused:
 
 | check | result |
 |---|---|
-| 20 model-written papers, each from one known brief of 6 to about 600 words | the brief's share by word count was inside the range for all 20 |
+| 20 model-written papers, each from one known brief of 6 to 500 words | the brief's share by word count was inside the range for all 20 |
 | the same papers: best reading over that word share, median | 0.32 (6-9 words), 1.05 (about 20), 0.81 (about 100), 0.61 (about 500) |
 | 22 real sessions: the reading of a 27B model | inside the range for all 22; the factor 2.0 was chosen on these sessions, and without it 18 were inside |
-| the same sessions with another session's prompts swapped in | "at least" stayed at 0 for 21 of 22; the other gave 0.2% |
+| the same sessions with another session's prompts swapped in | the low end stayed at 0 for 21 of 22; the other gave 0.2% |
 
 What it does not cover:
 
+- **Cause.** Showing that needs the same conversation rerun without your words on the model that wrote
+  it. A log can't do that.
 - **Other scorers.** "Share" is relative to q. A scorer stronger than the 27B model may read above
-  "at most". For a language-model gauge the factor 1.5 was checked with 0.6B and 1.7B models
+  the high end. For a language-model gauge the factor 1.5 was checked with 0.6B and 1.7B models
   against the 27B one, and there was nothing stronger to check the 27B against.
 - **Long conversations with a known answer.** The known briefs are single prompts; no multi-turn session
   with a known share exists yet, only the comparison between gauges.

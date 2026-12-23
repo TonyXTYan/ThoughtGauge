@@ -111,16 +111,16 @@ class TestShare(unittest.TestCase):
 
     def test_own_prompt_scores_and_unrelated_does_not(self):
         r = self.score(self.rows(("typed", self.ASK)))
-        self.assertTrue(0.03 < r["at_least"] <= r["reading"] <= r["at_most"], r)
+        self.assertTrue(0.03 < r["low"] <= r["reading"] <= r["high"], r)
         self.assertTrue(r["valid"])
         r = self.score(self.rows(("typed", "Please order the blue curtains for the upstairs hallway before noon on Friday, thanks.")))
-        self.assertLess(r["at_least"], 0.01)
+        self.assertLess(r["low"], 0.01)
 
     def test_pasted_text_earns_nothing(self):
         r = self.score(self.rows(("pasted", self.ASK), ("typed", "have a look")))
-        self.assertLess(r["at_least"], 0.01)
+        self.assertLess(r["low"], 0.01)
         r = self.score(self.rows(("typed", "have a look\n```\n" + self.ASK + "\n```")))
-        self.assertLess(r["at_least"], 0.01)
+        self.assertLess(r["low"], 0.01)
 
     def test_unread_output_counts_as_the_models(self):
         rows = self.rows(("typed", self.ASK))
@@ -147,7 +147,7 @@ class TestShare(unittest.TestCase):
         from thoughtgauge import share
         g = share.NgramGauge()
         ts, n = share.session_turns(rows)["s"]
-        return share.share(share.combine(ts, [g(t) for t in ts], n))["at_least"]
+        return share.share(share.combine(ts, [g(t) for t in ts], n))["low"]
 
     def test_session_without_typed_words_is_the_models(self):
         from thoughtgauge import share
@@ -156,8 +156,28 @@ class TestShare(unittest.TestCase):
         g = share.NgramGauge()
         parts = [share.combine(ts, [g(t) for t in ts], n) for ts, n in share.session_turns(rows).values()]
         one, both = share.share(parts[0]), share.share(share.pool(parts))
-        self.assertEqual(share.share(parts[1])["at_most"], 0)
+        self.assertEqual(share.share(parts[1])["high"], 0)
         self.assertAlmostEqual(one["reading"] / both["reading"], 2, places=6)
+
+    def test_a_miscalibrated_scorer_credits_words_that_changed_nothing(self):
+        """Why the range is an estimate. Four equally likely prompts; the model writes A whatever it is told,
+        so the prompt's true influence is zero. A coherent scorer that expects A only after prompt A disagrees."""
+        from thoughtgauge import share
+        given_a, given_other = 0.99, 0.01
+        score = dict(own=-math.log2(given_a), none=-math.log2((given_a + 3 * given_other) / 4),
+                     ctrl=[-math.log2(given_other)] * 3, typed=2.0, seen=1.0)
+        r = share.share(share.combine([dict(human="A", reply="A", reply_chars=1)], [score], 1))
+        self.assertAlmostEqual(r["low"], 0.2945, places=4)
+        self.assertTrue(r["valid"])   # nothing in the log gives it away
+
+    def test_report_calls_itself_an_estimate(self):
+        import contextlib
+        import io
+        from thoughtgauge import share
+        with contextlib.redirect_stdout(io.StringIO()) as o:
+            share.main([os.path.join(EX, "logs")])
+        self.assertIn("not a guarantee", o.getvalue())
+        self.assertNotIn("came from you", o.getvalue())
 
     def test_rollback_leaves_no_trace(self):
         from thoughtgauge import share
@@ -170,7 +190,7 @@ class TestShare(unittest.TestCase):
     def test_language_model_gauge(self):
         from thoughtgauge import share
         r = self.score(self.rows(("typed", self.ASK)), share.LMGauge(FakeLM(), "fake"))
-        self.assertTrue(0 < r["reading"] <= r["at_most"] and r["valid"], r)
+        self.assertTrue(0 < r["reading"] <= r["high"] and r["valid"], r)
 
     def test_cli(self):
         env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"))
@@ -179,7 +199,7 @@ class TestShare(unittest.TestCase):
         got = [json.loads(ln) for ln in p.stdout.splitlines()]
         self.assertEqual(len(got), 2, p.stderr)
         for g in got:
-            self.assertTrue(0 < g["at_least"] <= g["reading"] <= g["at_most"] <= 1)
+            self.assertTrue(0 < g["low"] <= g["reading"] <= g["high"] <= 1)
             self.assertNotIn("text", g)
 
     def test_edit_counts_added_lines_only(self):

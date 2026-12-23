@@ -3,7 +3,7 @@ import importlib
 import sys
 
 COMMANDS = {
-    "share": ("share", "your share of an AI session's output, with an error range (start here)"),
+    "share": ("share", "estimate how much of an AI session's output traces to your words (start here)"),
     "extract": ("transcripts", "agent logs (Claude Code, Codex) -> scoring set JSONL with controls"),
     "ratio": ("ratios", "typed input tiers vs output, per session"),
     "ngram": ("ngram", "character n-gram surprisal / PMI / KL per turn (needs numpy)"),

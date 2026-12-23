@@ -1,29 +1,34 @@
-"""One session log in, your share of its output with an error range out. No API calls.
+"""One session log in, an estimate of how much of its output traces to your words out. No API calls.
+
+The result is a heuristic: predictive information relative to one scorer and its control
+prompts. It is not a bound on what your words caused.
 
 For turn t let c be the conversation so far, p what you typed, r the reply, p~ a made-up
 prompt of the same length, and S(.) surprisal in bits under a frozen scorer q.
 
-Floor.   If q is a consistent joint model,
-             S(r|c) - S(r|c,p) = S(p|c) - S(p|c,r) <= S(p|c),
-         so the bits of the reply your prompt explains never exceed the bits you typed. What a
-         scorer misses (an idea reworded past recognition) lowers the left side, so this is an
-         "at least". Two baselines are used, no prompt and p~, and the lower one counts: the
-         second removes what any prompt would have earned, the first stops a wrong prompt that
-         merely confuses the scorer from flattering you.
-Ceiling. The same bound the other way: had every bit you typed been new and used, you would
-         have supplied sum S(p|c) of the output's sum S(r|c,p~) bits. That fraction depends on q:
-         a stronger scorer predicts the model's prose better than it predicts you, so it puts the
-         ceiling higher. STRETCH widens the ceiling by the factor that made it hold for the readings
-         of a 27B model on real sessions (see the README).
-Noise.   K made-up prompts per turn differ among themselves by chance with variance s^2; your own
-         prompt carries the same luck, so the summed credit has variance sum s^2 (1 + 1/K). The
-         floor is lowered by 1.645 standard deviations (95 %, one-sided).
+Low end.  If q is a consistent joint model,
+              S(r|c) - S(r|c,p) = S(p|c) - S(p|c,r) <= S(p|c),
+          so the credit q gives never exceeds the bits q says you typed. Two baselines are used, no
+          prompt and p~, and the lower credit counts: the second removes what any prompt would have
+          earned, the first stops a wrong prompt that merely confuses the scorer from flattering you.
+High end. sum S(p|c) over the output's sum S(r|c,p~), as if every bit you typed were new and used,
+          times STRETCH: a stronger scorer predicts the model's prose better than it predicts you, and
+          this factor made the range hold for a 27B model's readings on real sessions (see the README).
+Noise.    K made-up prompts per turn differ among themselves by chance with variance s^2; your own
+          prompt carries the same luck, so the summed credit has variance sum s^2 (1 + 1/K). The low
+          end is lowered by 1.645 standard deviations.
 
-The range [floor, ceiling] covers missed credit, the luck of the control prompts and, through
-STRETCH, a stronger scorer up to the one it was fitted on. It does not cover what you gave
-other than typed words: files, images, pasted text (never credited to you), or judgement such as
-picking one of two answers, which counts only as the few bits of the word you typed. Replies to
-no typed turn, and the part of a long reply that the scorer does not read, count as the model's.
+Why it is no bound. Let P be the model that really wrote the reply. On average (c left out)
+    E_P[S(r) - S(r|p)] = I_P(r;p) + D(P(r) || q(r)) - E_p D(P(r|p) || q(r|p)).
+The first term is the information your words really carried. The last lowers the reading, as when an
+idea is reworded past recognition. The middle one raises it: when q expects the reply only after your
+prompt, but the model would have written it anyway, you are credited for nothing. Both errors vanish
+if q is the model that wrote the reply. test_basic.py holds a case with zero true influence that
+reads 29 %.
+
+Also outside the range: what you gave other than typed words (files, images, pasted text, or judgement
+such as picking one of two answers, which counts only as the few bits of the word you typed). Replies
+to no typed turn, and the part of a long reply that the scorer does not read, count as the model's.
 """
 import argparse
 import collections
@@ -222,11 +227,11 @@ def pool(parts):
 
 
 def share(c, stretch=1.0):
-    """{reading, at_least, at_most} as fractions of the output; valid=False if the gauge credits
-    more bits than were typed, which a consistent model cannot do."""
+    """{reading, low, high} as fractions of the output, an estimate and not a bound; valid=False if the
+    gauge credits more bits than were typed, which a consistent model cannot do."""
     credit, out = min(c["net_bits"], c["raw_bits"]), max(c["output_bits"], 1e-9)
     lo, hi = max(0.0, credit - Z * math.sqrt(c["var"])) / out, c["typed_bits"] / out
-    return dict(reading=max(0.0, credit) / out, at_least=lo, at_most=min(1.0, hi * stretch), valid=bool(credit / out <= hi))
+    return dict(reading=max(0.0, credit) / out, low=lo, high=min(1.0, hi * stretch), valid=bool(credit / out <= hi))
 
 
 def pct(x):
@@ -247,7 +252,8 @@ def _score(args):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="thoughtgauge share",
-                                 description="Your share of an AI session's output, with an error range. Runs locally.")
+                                 description="Estimate how much of an AI session's output traces to your words. Runs locally. "
+                                             "A heuristic relative to the chosen gauge, not a bound.")
     ap.add_argument("logs", nargs="*", help="session .jsonl files or folders (default: your newest Claude Code or Codex session)")
     ap.add_argument("--model", default=DEFAULT_MODEL, help="score with this local language model instead of the character model")
     ap.add_argument("--backend", choices=["mlx", "torch"], default="mlx" if sys.platform == "darwin" else "torch")
@@ -305,23 +311,24 @@ def main(argv=None):
 
 def report(parts, gauge, files):
     if len(parts) > 1:
-        print(f"{'session':10}{'turns':>6}{'typed words':>13}{'at least':>10}{'at most':>9}")
+        print(f"{'session':10}{'turns':>6}{'typed words':>13}{'low':>10}{'high':>9}")
         for s, c in parts.items():
             r = share(c, gauge.stretch)
-            print(f"{s[:8]:10}{c['turns']:6}{c['typed_words']:13}{pct(r['at_least']):>10}{pct(r['at_most']):>9}"
+            print(f"{s[:8]:10}{c['turns']:6}{c['typed_words']:13}{pct(r['low']):>10}{pct(r['high']):>9}"
                   + ("" if r["valid"] else "  gauge unreliable here"))
         print()
     c = pool(list(parts.values()))
     r = share(c, gauge.stretch)
     what = "replies and files" if files else "replies"
-    print(f"At least {pct(r['at_least'])} of the {what} came from you, and at most {pct(r['at_most'])}.")
+    print(f"Estimated share of the {what} that traces to your words: {pct(r['low'])} to {pct(r['high'])}.")
+    print("  An estimate by one gauge, not a guarantee: it can credit you for text the model would have written anyway.")
     print(f"  You typed {c['typed_words']:,} words in {c['turns']} turns; the output is {c['output_chars']:,} characters.")
     print(f"  Gauge: {gauge.name}, best reading {pct(r['reading'])}.")
     if not r["valid"]:
         print("  Do not trust this one: the gauge credits you with more than you typed. Try another model.")
     if gauge.name == "ngram":
-        print("  This gauge compares spelling, so it misses ideas the model reworded and reads low.")
-        print("  A local language model reads higher and narrows the range: --model NAME")
+        print("  This gauge compares spelling, so it misses ideas the model reworded.")
+        print("  A local language model usually reads higher and narrows the range: --model NAME")
 
 
 if __name__ == "__main__":
