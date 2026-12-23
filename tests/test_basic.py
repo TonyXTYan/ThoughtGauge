@@ -65,6 +65,98 @@ class TestNCD(unittest.TestCase):
         self.assertLess(ncd.ncd(a, a[:800]), ncd.ncd(a, b))
 
 
+class FakeLM:
+    """Unigram model over words that has read its own history: enough to exercise share.LMGauge."""
+    class hf:
+        bos_token_id = 0
+        vocab = {}
+
+        def __new__(cls, text, add_special_tokens=False):
+            return {"input_ids": [cls.vocab.setdefault(w, len(cls.vocab) + 1) for w in text.split()]}
+
+    def new(self):
+        return []
+
+    def step(self, state, ids):
+        rows = []
+        for i in ids:
+            state.append(i)
+            rows.append({j: (state.count(j) + 0.01) / (len(state) + 10) for j in set(state)} | {None: 0.01 / (len(state) + 10)})
+        return rows
+
+    def pick(self, lp, nxt):
+        return [-math.log2(r.get(j, r[None])) for r, j in zip(lp, nxt)]
+
+    def last(self, lp):
+        return lp[-1:]
+
+    def cat(self, a, b):
+        return a + b
+
+
+class TestShare(unittest.TestCase):
+    ASK = "Fit the ringdown with two exponentials and report the slower lifetime with its bootstrap interval."
+    REPLY = ("Two exponentials fit the ringdown well. The slower lifetime is 41 ms, with a bootstrap interval of 39 to 43 ms, "
+             "and the faster one is 6 ms. I kept the first millisecond out because the detector was still saturated there.")
+
+    def rows(self, *user, reply=REPLY):
+        return [dict(tool="T", session_id="s", ts="0", role="user", kind=k, text=t) for k, t in user] + [
+            dict(tool="T", session_id="s", ts="1", role="assistant", kind="other", text=reply)]
+
+    def score(self, rows, gauge=None):
+        from thoughtgauge import share
+        gauge = gauge or share.NgramGauge()
+        turns, n = share.session_turns(rows)["s"]
+        return share.share(share.combine(turns, [gauge(t) for t in turns], n), gauge.stretch)
+
+    def test_own_prompt_scores_and_unrelated_does_not(self):
+        r = self.score(self.rows(("typed", self.ASK)))
+        self.assertTrue(0.03 < r["at_least"] <= r["reading"] <= r["at_most"], r)
+        self.assertTrue(r["valid"])
+        r = self.score(self.rows(("typed", "Please order the blue curtains for the upstairs hallway before noon on Friday, thanks.")))
+        self.assertLess(r["at_least"], 0.01)
+
+    def test_pasted_text_earns_nothing(self):
+        r = self.score(self.rows(("pasted", self.ASK), ("typed", "have a look")))
+        self.assertLess(r["at_least"], 0.01)
+        r = self.score(self.rows(("typed", "have a look\n```\n" + self.ASK + "\n```")))
+        self.assertLess(r["at_least"], 0.01)
+
+    def test_unread_output_counts_as_the_models(self):
+        rows = self.rows(("typed", self.ASK))
+        a = self.score(rows)
+        extra = [dict(_mark="hook", session_id="s", ts="2"),
+                 dict(tool="T", session_id="s", ts="3", role="assistant", kind="other", text=self.REPLY)]
+        b = self.score(rows + extra)
+        self.assertAlmostEqual(a["reading"] / b["reading"], 2, places=6)
+
+    def test_rollback_leaves_no_trace(self):
+        from thoughtgauge import share
+        g = share.NgramGauge()
+        t = share.session_turns(self.rows(("typed", self.ASK)))["s"][0][0]
+        a = g(t)
+        t["controls"] = t["controls"][::-1]
+        self.assertEqual(a["ctrl"], g(t)["ctrl"][::-1])
+
+    def test_language_model_gauge(self):
+        from thoughtgauge import share
+        r = self.score(self.rows(("typed", self.ASK)), share.LMGauge(FakeLM(), "fake"))
+        self.assertTrue(0 < r["reading"] <= r["at_most"] and r["valid"], r)
+
+    def test_cli(self):
+        env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"))
+        p = subprocess.run([sys.executable, "-m", "thoughtgauge", "share", os.path.join(EX, "logs"), "--json", "--files"],
+                           capture_output=True, text=True, env=env)
+        got = [json.loads(ln) for ln in p.stdout.splitlines()]
+        self.assertEqual(len(got), 2, p.stderr)
+        for g in got:
+            self.assertTrue(0 < g["at_least"] <= g["reading"] <= g["at_most"] <= 1)
+            self.assertNotIn("text", g)
+
+    def test_edit_counts_added_lines_only(self):
+        self.assertEqual(transcripts.written_text("Edit", {"old_string": "a\nb", "new_string": "a\nb\nc"}), "c")
+
+
 class TestNgram(unittest.TestCase):
     def test_prompt_lowers_surprisal(self):
         try:

@@ -7,6 +7,34 @@ the model could not have supplied on its own. No method in this package measures
 directly. Each one estimates that input a different way, with its own blind spots, and the
 honest reading is to run several and see where they agree.
 
+## One command
+
+```
+thoughtgauge share                     # your newest Claude Code or Codex session
+thoughtgauge share path/to/log.jsonl   # one session, or a folder of them
+```
+
+It prints a range, here for the made-up sessions in `examples/logs/`:
+
+```
+At least 9.2% of the replies came from you, and at most 94%.
+```
+
+It runs on your machine, calls no API and needs nothing beyond Python. The range is wide
+because the default gauge compares spelling. A local language model reads higher and narrows it:
+
+```
+thoughtgauge share --model qwen38-27b  # Mac, a model LM Studio has already downloaded
+thoughtgauge share --model Qwen/Qwen3-0.6B-Base --backend torch
+```
+
+`--files` also counts text written to files as output. `--json` prints numbers only, one line
+per session, so `thoughtgauge share --json >> my_share.jsonl` keeps a log. Keep one: your share
+can be read while the prompts are at hand, and not reliably from the finished text alone.
+[What the range means](#what-the-range-means) says what it does and does not cover.
+
+## All measures
+
 | command | estimates | needs | fails when |
 |---|---|---|---|
 | `ratio` | typed input (raw, loose, strict tiers) against output tokens, also as compressed "prose-equivalent" tokens | stdlib | one sentence carrying the key idea counts the same as "make it blue" |
@@ -15,7 +43,7 @@ honest reading is to run several and see where they agree.
 | `pmi` | the same with a real language model: surprisal, PMI, net PMI against a wrong-prompt control, KL | torch or mlx-lm, a small local model | the level moves several-fold between model sizes; rankings move much less |
 | `rmd` | R_M(D): the shortest brief from which model M rebuilds the text to distortion D | stdlib + an LLM (local or API) | the model may have memorised the text; the judge may be noisy (validate it) |
 
-The first four work on agent transcripts (Claude Code, Codex): one row per user turn.
+The first four, and `share`, work on agent transcripts (Claude Code, Codex): one row per user turn.
 `rmd` works on finished documents: papers, drafts, talk scripts.
 
 ## Install
@@ -88,6 +116,43 @@ net PMI = S(r|c,p~) - S(r|c,p) is what your words did beyond any user turn;
 KL summed over the reply estimates the same quantity with less variance.
 "Transfer" = PMI / S(p|c) is bits of reply explained per bit you supplied.
 
+### What the range means
+
+Write S(.) for surprisal in bits under the scorer q. For a consistent model
+
+S(r|c) - S(r|c,p) = S(p|c) - S(p|c,r) <= S(p|c),
+
+so the bits of a reply that your prompt explains never exceed the bits you typed.
+
+- **At least:** the explained bits, summed over the session and divided by the bits of all its
+  output. A scorer that misses a reworded idea lowers this number, never raises it. It is the
+  lower of two readings, against no prompt and against made-up prompts of the same length, less
+  1.645 standard deviations of the luck of those made-up prompts.
+- **At most:** the bits you typed over the bits of the output, as if every one were new and
+  used. A stronger scorer predicts the model's prose better than it predicts you, so it puts
+  this number higher. The printed one is stretched to allow for that: 2.0 times for the
+  character gauge, 1.5 times for a language model.
+
+How well it holds (Dec 2026, character gauge):
+
+| check | result |
+|---|---|
+| 20 model-written papers, each from one known brief of 6 to about 600 words | the brief's share by word count was inside the range for all 20 |
+| the same papers: best reading over that word share, median | 0.32 (6-9 words), 1.05 (about 20), 0.81 (about 100), 0.61 (about 500) |
+| 22 real sessions: the reading of a 27B model | inside the range for all 22; the factor 2.0 was chosen on these sessions, and without it 18 were inside |
+| the same sessions with another session's prompts swapped in | "at least" stayed at 0 for 21 of 22; the other gave 0.2% |
+
+What it does not cover:
+
+- **Other scorers.** "Share" is relative to q. A scorer stronger than the 27B model may read above
+  "at most". For a language-model gauge the factor 1.5 was checked with 0.6B and 1.7B models
+  against the 27B one, and there was nothing stronger to check the 27B against.
+- **Long conversations with a known answer.** The known briefs are single prompts; no multi-turn session
+  with a known share exists yet, only the comparison between gauges.
+- **What you did not type.** Files, images and pasted text earn nothing, and choosing between two
+  answers counts as the few bits of the word you typed.
+- **Quality.** It counts information, so a detailed wrong instruction scores as well as a right one.
+
 **NCD.** (C(xy) - min(C(x), C(y))) / max(C(x), C(y)) with lzma after the background;
 `ncd_gain` = NCD to the control prompt minus NCD to yours.
 
@@ -140,7 +205,8 @@ and papers newer than the model.
 - Lasting: compare your input with the output on several measures at once; use a
   wrong-prompt control; rate-distortion over prompts as the most direct measure of what a
   brief contributes; blind rubric grading; validate the judge before trusting a curve.
-- Expiring (Dec 2026): the model names and LM Studio folder names in `pmi.MLX_MODELS` and
+- Expiring (Dec 2026): the stretch factors in `share.STRETCH`, fitted against one 27B model; the
+  character model as the default gauge (`share.DEFAULT_MODEL`); the model names and LM Studio folder names in `pmi.MLX_MODELS` and
   the defaults; the claim that 8-14B models are enough to judge; the prose calibration
   constant (10.89 bits per token; recompute with `text.calibrate`).
 

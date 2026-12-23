@@ -91,12 +91,27 @@ def user_rows(tool, sid, ts, raw, **k):
 
 
 # ---------------------------------------------------------------- readers
-def read_claude_code(paths, include_sidechains=False):
+def written_text(name, a):
+    """New text in one Write/Edit call: whole files, or the lines an edit adds."""
+    if name == "Write":
+        return a.get("content") or ""
+    if name not in ("Edit", "MultiEdit", "NotebookEdit"):
+        return ""
+    eds = a.get("edits") or [{"old_string": a.get("old_string"), "new_string": a.get("new_string", a.get("new_source"))}]
+    out = []
+    for e in eds:
+        old = set((e.get("old_string") or "").splitlines())
+        out += [ln for ln in (e.get("new_string") or "").splitlines() if ln not in old]
+    return "\n".join(out)
+
+
+def read_claude_code(paths, include_sidechains=False, files=False):
     """Claude Code session logs (~/.claude/projects/<project>/<session>.jsonl) -> rows.
 
     Only user messages with origin 'human' (or no origin, older logs) count as the person's;
     tool results, meta messages and subagent (sidechain) traffic are skipped. A '_mark' row
-    records a non-human user event (a notification, a hook) that ends the reply before it."""
+    records a non-human user event (a notification, a hook) that ends the reply before it.
+    With files=True, text the model wrote to files (Write/Edit calls) gives assistant rows too, sub 'file'."""
     rows, seen, bad = [], set(), 0
     for f in paths:
         for line in open(f, errors="replace"):
@@ -133,6 +148,12 @@ def read_claude_code(paths, include_sidechains=False):
                 if x.strip():
                     rows.append(dict(tool="Claude Code", session_id=sid, ts=ts, role="assistant", kind="other",
                                      text=redact(x.strip()), sub="visible_reply"))
+                for b in r["message"]["content"] if files and isinstance(r["message"]["content"], list) else []:
+                    if isinstance(b, dict) and b.get("type") == "tool_use":
+                        w = written_text(b.get("name"), b.get("input") or {}).strip()
+                        if w:
+                            rows.append(dict(tool="Claude Code", session_id=sid, ts=ts, role="assistant", kind="other",
+                                             text=redact(w), sub="file"))
     if bad:
         print(f"skipped {bad} unreadable lines", file=sys.stderr)
     return rows
@@ -168,15 +189,18 @@ def read_codex(paths):
     return rows
 
 
-def read_any(paths):
+def read_any(paths, files=False):
     cc = [p for p in paths if "/.codex/" not in p]
     cx = [p for p in paths if "/.codex/" in p]
-    return read_claude_code(cc) + read_codex(cx)
+    return read_claude_code(cc, files=files) + read_codex(cx)
 
 
 # ---------------------------------------------------------------- turns and scoring set
-def to_turns(rows, context_chars=6000, min_reply=300, max_reply=12000):
-    """Group rows into turns, per session, with the earlier conversation as context."""
+def to_turns(rows, context_chars=6000, min_reply=300, max_reply=12000, pasted_as_context=False):
+    """Group rows into turns, per session, with the earlier conversation as context.
+
+    pasted_as_context=True puts pasted material in the context, so a reply that reuses it
+    earns the person nothing; by default pasted rows are left out altogether."""
     by = collections.defaultdict(list)
     for r in rows:
         by[r["session_id"]].append(r)
@@ -189,6 +213,8 @@ def to_turns(rows, context_chars=6000, min_reply=300, max_reply=12000):
             if "_mark" in r or r["role"] != "user" or r["kind"] not in ("typed", "approval"):
                 if "_mark" not in r and r["role"] == "assistant":
                     hist += "\n\nAssistant: " + r["text"]
+                elif pasted_as_context and "_mark" not in r and r["kind"] == "pasted":
+                    hist += "\n\nPasted: " + r["text"]
                 i += 1
                 continue
             hum = []
@@ -203,7 +229,7 @@ def to_turns(rows, context_chars=6000, min_reply=300, max_reply=12000):
             if len(reply) >= min_reply:
                 out.append(dict(id=f"{r['tool']}|{s}|{n}", surface=r["tool"], session=s,
                                 kind="typed" if any(h["kind"] == "typed" for h in hum) else "approval",
-                                ts=r["ts"], context=hist[-context_chars:], human=human, reply=reply[:max_reply]))
+                                ts=r["ts"], context=hist[-context_chars:], human=human, reply=reply[:max_reply], reply_chars=len(reply)))
                 n += 1
             hist += "\n\nUser: " + human + ("\n\nAssistant: " + reply if reply else "")
     return out
