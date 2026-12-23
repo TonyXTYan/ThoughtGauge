@@ -1,0 +1,32 @@
+Can you work out why the kitchen timer app drifts by a few seconds every hour, and suggest a fix that keeps the display smooth?
+Draft a short notice for the tenants about the lift repair next Tuesday, and mention that the stairs stay open.
+I think the sorting step is the slow part. Try a heap instead and tell me how the memory use changes.
+Compare the three quotes for the roof and put the totals in one table with the warranty years beside them.
+The second paragraph is too long. Split it, keep the bit about the harbour, and drop the last sentence.
+Write a unit test that feeds an empty basket to the checkout function, since that is where it broke last week.
+What would happen to the bridge model if the wind load doubled but the cable stiffness stayed the same?
+Please rename the columns to something readable and leave the raw file alone.
+Use the tide data from the northern station only, the southern gauge was replaced halfway through March.
+Explain how a heat pump can deliver more heat than the electricity it uses, without any equations first.
+Make the button green and move it under the photo, it should also work with the keyboard.
+I would rather have the recipe in grams, for six people, and without the coconut milk.
+Can you check whether the train still runs on Sundays in winter, the old timetable says it does not.
+Turn my notes from the choir meeting into a list of who does what before the concert.
+The plot needs a log scale on the vertical axis, error bars on every point, and a legend that does not cover the data.
+Do not merge the two customer tables yet, first show me which rows disagree about the postcode.
+Suggest five names for a small bakery that also repairs bicycles, nothing with a pun on bread.
+Go through the essay and mark every claim that has no source, but do not rewrite anything.
+My guess is that the leak only shows up when the pump restarts, so log the pressure for ten seconds after each start.
+Plan a two day walk with a hut in the middle, we are slow on the downhill parts.
+The translation of the poem sounds stiff, try a looser version that keeps the image of the empty boat.
+Set up the project so that a new person can run it with one command, and write down which versions you used.
+Why does the bread rise less when I double the batch, is it the oven or the yeast?
+Summarise the council minutes in five lines, and say which vote was closest.
+Replace the fixed delay with a check that the file has stopped growing, and give up after a minute.
+For the garden, keep the pear tree where it is and find something evergreen for the shady corner.
+Estimate how many piano tuners the city needs, and tell me which of your assumptions matters most.
+The invoice should use the exchange rate from the day of the order, not the day it was printed.
+Show the same data as a map, one dot per school, sized by the number of pupils.
+Read the contract again and list every date in it, including the ones hidden in the appendix.
+I want the lesson to start from a broken example and let the pupils find the mistake themselves.
+If the sensor returns nothing three times in a row, switch to the spare one and send a single warning.

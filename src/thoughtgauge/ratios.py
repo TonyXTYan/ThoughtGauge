@@ -41,16 +41,23 @@ CORR = re.compile(r"\b(should|are you sure|double check|correct|right\?|doesn.t 
                   r"actually|rather|shouldn'?t|but|bug|broken|missing|fix)\b", re.I)
 
 
-def strip_pasted(text):
-    text = re.sub(r"```.*?```", " ", text, flags=re.S)
+def split_pasted(text):
+    """(typed, pasted): what the person wrote, and the code blocks, quotes, logs and URLs around it."""
+    fence = re.compile(r"```.*?```", re.S)
+    pasted = fence.findall(text)
     keep = []
-    for ln in text.splitlines():
-        if ln.lstrip().startswith(">") or LOGLINE.search(ln):
+    for ln in fence.sub(" ", text).splitlines():
+        if ln.lstrip().startswith(">") or LOGLINE.search(ln) or (
+                len(ln) > 40 and sum(not (c.isalnum() or c.isspace()) for c in ln) / len(ln) > 0.3):
+            pasted.append(ln)
             continue
-        if len(ln) > 40 and sum(not (c.isalnum() or c.isspace()) for c in ln) / len(ln) > 0.3:
-            continue
+        pasted += URL.findall(ln)
         keep.append(URL.sub(" ", ln))
-    return "\n".join(keep).strip()
+    return "\n".join(keep).strip(), "\n".join(pasted).strip()
+
+
+def strip_pasted(text):
+    return split_pasted(text)[0]
 
 
 def content_words(t):

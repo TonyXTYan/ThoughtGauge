@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""thoughtgauge rmd: rate-distortion over prompts, R_M(D), for research papers.
+"""EXPERIMENTAL. thoughtgauge rmd: how much a model must be told to rebuild a paper, R_M(D).
 
 For each paper: build a frozen rubric from the text, write briefs of k words
 (k = 0 title only, 10, 20, 50, 100, 200, 500, 1000), have a decoder model rebuild
@@ -7,9 +7,12 @@ the paper from each brief (3 times per k), have a blind judge score every rebuil
 against the rubric, and report distortion d(k) = 1 - weighted rubric recall.
 R_M(D) is the shortest brief that gets d <= D.
 
-R_M(D) is an upper bound on what the text adds beyond what model M already knows: a short
-R means M could rebuild most of the text from a few words; a long R means the text carries
-content M could not supply. The prompts are written for physics papers and are frozen
+R_M(D) is how much model M must be told. It is not the author's contribution: over 15
+model-written texts with known briefs and 7 local decoders, R_M(0.4) hardly moved with the
+length of the brief (log-log slope 0.06, 95% interval -0.01 to 0.13, where 1 would track it).
+Compare papers within one decoder only. The default judge, Qwen3 14B, agreed poorly with a
+frontier judge (kappa 0.12 to 0.24, against 0.90 for that judge with itself), so don't trust a
+curve from the defaults: check your judge with `validate` first. The prompts are written for physics papers and are frozen
 (PROMPTS_SHA), so curves made with the same prompts compare.
 
 Backends (one each for author = rubric+briefs, decoder, judge):
@@ -31,6 +34,11 @@ import re, shutil, statistics as st, subprocess, sys, tarfile, gzip, time, urlli
 HERE = os.path.dirname(os.path.abspath(__file__))
 KS = [0, 10, 20, 50, 100, 200, 500, 1000]
 REPS = 3
+DEFAULT_JUDGE = 'lmstudio:qwen3-14b'   # known to grade too leniently; see NOTICE
+NOTICE = ('EXPERIMENTAL: R(D) is how many words this decoder must be told to rebuild the text. '
+          "It is not the author's contribution.")
+JUDGE_NOTICE = ('The judge, Qwen3 14B, marks almost everything as present (kappa 0.12 to 0.24 against a frontier '
+                'judge), so R comes out too short. Do not rely on these numbers.')
 RUBRIC_ITEMS = 50
 DS = (0.4, 0.2, 0.1)
 
@@ -763,6 +771,9 @@ def load_labels(path):
         return json.load(open(path))
     return {}
 
+def weak_judge(name):
+    return bool(re.search(r'qwen3[-_ ]14b', str(name or ''), re.I))
+
 def cmd_report(a):
     out = os.path.abspath(a.out)
     res = []
@@ -780,7 +791,10 @@ def cmd_report(a):
         summary['reference'] = {t: {'R_words': v['R_words'], 'R_bits': v.get('R_bits'), 'target_words': v['target_words'],
                                'd_by_k': {k: c['mean'] for k, c in v['curve'].items()}} for t, v in ref.items()}
     jdump(os.path.join(out, 'results.json'), summary)
-    lines = ['| paper | words | R(0.4) | R(0.2) | R(0.1) | d at k=0 | d at k=1000 |', '|---|---|---|---|---|---|---|']
+    cfg = os.path.join(out, 'run_config.json')
+    judge = json.load(open(cfg)).get('judge') if os.path.exists(cfg) else None
+    lines = [NOTICE, ''] + ([JUDGE_NOTICE, ''] if weak_judge(judge) else [])
+    lines += ['| paper | words | R(0.4) | R(0.2) | R(0.1) | d at k=0 | d at k=1000 |', '|---|---|---|---|---|---|---|']
     for r in res:
         lab = labels.get(r['slug'], {}).get('label', r['slug'])
         c = r['curve']
@@ -976,7 +990,7 @@ def main(argv=None):
             p.add_argument('folder'); p.add_argument('--every', type=int, default=30)
         common(p)
         p.add_argument('--decoder', default='lmstudio:qwen3-8b', help='backend that rebuilds papers from briefs')
-        p.add_argument('--judge', default='lmstudio:qwen3-14b', help='backend that grades rebuilds')
+        p.add_argument('--judge', default=DEFAULT_JUDGE, help='backend that grades rebuilds (the default, Qwen3 14B, agrees poorly with a frontier judge)')
         p.add_argument('--author', default=None, help='backend that writes rubric and briefs (default: decoder)')
         p.add_argument('--rubric-items', type=int, default=RUBRIC_ITEMS)
         p.add_argument('--judge-reasoning-effort', default=None, help='as --reasoning-effort, for the judge only')
@@ -985,8 +999,12 @@ def main(argv=None):
     p = sub.add_parser('validate', help='re-grade already-graded rebuilds with another judge and measure agreement')
     common(p)
     p.add_argument('sets', nargs='+', help='graded paper folders, e.g. runs/reference/papers/<slug>')
-    p.add_argument('--judge', default='lmstudio:qwen3-14b')
+    p.add_argument('--judge', default=DEFAULT_JUDGE)
     a = ap.parse_args(argv)
+    if a.cmd in ('run', 'watch'):
+        log(NOTICE)
+        if weak_judge(a.judge):
+            log(JUDGE_NOTICE)
     {'run': cmd_run, 'watch': cmd_watch, 'report': cmd_report, 'status': cmd_status, 'validate': cmd_validate}[a.cmd](a)
 
 if __name__ == '__main__':

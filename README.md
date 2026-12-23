@@ -7,15 +7,46 @@ the model could not have supplied on its own. No method in this package measures
 directly. Each one estimates that input a different way, with its own blind spots, and the
 honest reading is to run several and see where they agree.
 
+## One command
+
+```
+thoughtgauge share                     # your newest Claude Code or Codex session
+thoughtgauge share path/to/log.jsonl   # one session, or a folder of them
+```
+
+It prints a range, here for the made-up sessions in `examples/logs/`:
+
+```
+Estimated share of the replies that traces to your words: 9.2% to 94%.
+```
+
+This is a heuristic estimate of predictive information, relative to the chosen scorer and its
+control prompts. It is not a guarantee that so much of the text came from you.
+
+It runs on your machine, calls no API and needs nothing beyond Python. The range is wide
+because the default gauge compares spelling. A local language model reads higher and narrows it:
+
+```
+thoughtgauge share --model qwen38-27b  # Mac, a model LM Studio has already downloaded
+thoughtgauge share --model Qwen/Qwen3-0.6B-Base --backend torch
+```
+
+`--files` also counts text written to files as output. `--json` prints numbers only, one line
+per session, so `thoughtgauge share --json >> my_share.jsonl` keeps a log. Keep one: the
+estimate needs your prompts, and the finished text alone does not give them back.
+[What the range means](#what-the-range-means) says what it does and does not cover.
+
+## All measures
+
 | command | estimates | needs | fails when |
 |---|---|---|---|
 | `ratio` | typed input (raw, loose, strict tiers) against output tokens, also as compressed "prose-equivalent" tokens | stdlib | one sentence carrying the key idea counts the same as "make it blue" |
 | `ncd` | normalised compression distance: is the reply closer to your words than to another session's? | stdlib | short prompts against long replies all sit near 1 |
 | `ngram` | character n-gram surprisal of the reply with and without your prompt: PMI, KL | numpy | sees spelling and shared words, not meaning |
 | `pmi` | the same with a real language model: surprisal, PMI, net PMI against a wrong-prompt control, KL | torch or mlx-lm, a small local model | the level moves several-fold between model sizes; rankings move much less |
-| `rmd` | R_M(D): the shortest brief from which model M rebuilds the text to distortion D | stdlib + an LLM (local or API) | the model may have memorised the text; the judge may be noisy (validate it) |
+| `rmd` (experimental) | how much model M must be told to rebuild the text, R_M(D); not the author's contribution | stdlib + an LLM (local or API) | the text was written from very different amounts of input (it barely notices); the judge is weak, as the default one is; the model has memorised the text |
 
-The first four work on agent transcripts (Claude Code, Codex): one row per user turn.
+The first four, and `share`, work on agent transcripts (Claude Code, Codex): one row per user turn.
 `rmd` works on finished documents: papers, drafts, talk scripts.
 
 ## Install
@@ -88,16 +119,75 @@ net PMI = S(r|c,p~) - S(r|c,p) is what your words did beyond any user turn;
 KL summed over the reply estimates the same quantity with less variance.
 "Transfer" = PMI / S(p|c) is bits of reply explained per bit you supplied.
 
+### What the range means
+
+Write S(.) for surprisal in bits under the scorer q. For a consistent model
+
+S(r|c) - S(r|c,p) = S(p|c) - S(p|c,r) <= S(p|c),
+
+so the credit q gives a prompt never exceeds the bits q says you typed. That is a statement about
+the scorer, not about what your words caused.
+
+- **Low end:** the credited bits, summed over the session and divided by the bits of all its
+  output. It is the lower of two readings, against no prompt and against made-up prompts of the
+  same length, less 1.645 standard deviations of the luck of those made-up prompts.
+- **High end:** the bits you typed over the bits of the output, as if every one were new and
+  used, times a fitted factor: 2.0 for the character gauge, 1.5 for a language model. A stronger
+  scorer predicts the model's prose better than it predicts you, so it puts this end higher.
+
+**Neither end is a bound.** Let P be the model that really wrote the reply. On average
+
+E[S(r) - S(r|p)] = I_P(r;p) + D(P(r) || q(r)) - E_p D(P(r|p) || q(r|p)).
+
+The first term is what your words really carried. The last makes the scorer read low, as when an
+idea is reworded past recognition. The middle one makes it read high: if q expects a reply only after
+your prompt, but the model would have written it anyway, you get credit for nothing. The test suite has
+such a case, with zero true influence and a low end of 29%. Both errors vanish when the scorer is
+the model that wrote the reply.
+
+What was checked (Dec 2026, character gauge). These compare the range with known briefs and with
+other scorers. None of them measures what the words caused:
+
+| check | result |
+|---|---|
+| 20 model-written papers, each from one known brief of 6 to 500 words | the brief's share by word count was inside the range for all 20 |
+| the same papers: best reading over that word share, median | 0.32 (6-9 words), 1.05 (about 20), 0.81 (about 100), 0.61 (about 500) |
+| 22 real sessions: the reading of a 27B model | inside the range for all 22; the factor 2.0 was chosen on these sessions, and without it 18 were inside |
+| the same sessions with another session's prompts swapped in | the low end stayed at 0 for 21 of 22; the other gave 0.2% |
+
+What it does not cover:
+
+- **Cause.** Showing that needs the same conversation rerun without your words on the model that wrote
+  it. A log can't do that.
+- **Other scorers.** "Share" is relative to q. A scorer stronger than the 27B model may read above
+  the high end. For a language-model gauge the factor 1.5 was checked with 0.6B and 1.7B models
+  against the 27B one, and there was nothing stronger to check the 27B against.
+- **Long conversations with a known answer.** The known briefs are single prompts; no multi-turn session
+  with a known share exists yet, only the comparison between gauges.
+- **What you did not type.** Files, images and pasted text earn nothing, and choosing between two
+  answers counts as the few bits of the word you typed.
+  Comments you leave on a page and voice transcripts do count as your words.
+- **Quality.** It counts information, so a detailed wrong instruction scores as well as a right one.
+
 **NCD.** (C(xy) - min(C(x), C(y))) / max(C(x), C(y)) with lzma after the background;
 `ncd_gain` = NCD to the control prompt minus NCD to yours.
 
-**R_M(D).** For one document: build a frozen 50-item rubric; write briefs of k = 0 (title
+**R_M(D), experimental.** This is how much model M must be told to rebuild a text. It is not the
+author's contribution. In 15 model-written texts with known briefs of about 20 to 500 words,
+rebuilt by 7 local decoders, R_M(0.4) barely moved with the length of the brief: the log-log slope is
+0.06 (95% interval -0.01 to 0.13), where 1 would mean it tracks the input. Within one decoder it
+still ranks papers by how much has to be said.
+
+The default judge, Qwen3 14B, agreed poorly with a frontier model's grades: kappa 0.12 to 0.24
+depending on the settings, against 0.90 when the frontier model re-graded its own. It marks almost
+everything as present, so don't rely on a curve made with the defaults.
+
+How it works. For one document: build a frozen 50-item rubric; write briefs of k = 0 (title
 only), 10, 20, 50, 100, 200, 500 and 1000 words; have model M rebuild the document from each
 brief three times; have a blind judge grade each rebuild against the rubric;
 d = 1 - weighted rubric recall. R_M(D) is the brief length at which d falls to D,
 interpolated in log-words, reported at D = 0.4, 0.2 and 0.1, also in bits.
-It is the most direct of the five, because it asks how much has to be said for the model to
-produce the text, but it is also the most expensive. The prompts are written for physics
+It is also the most expensive measure here. The prompts are written for physics
 papers and frozen (their hash is stored with every run).
 
 Validate a small judge before trusting a local curve: `thoughtgauge rmd validate` re-grades
@@ -107,6 +197,8 @@ judge. In the reference run, a frontier judge re-grading with this prompt reache
 and r = 0.997 on per-paper d(k) curves; judge for yourself how close a local judge must come.
 
 ## Example: R_M(D) for eleven arXiv papers
+
+Experimental: read these as how much this one model had to be told, not as what the authors contributed.
 
 `examples/rmd_arxiv_reference/` holds the results of a reference run (Dec 2026, a frontier model
 as author, decoder and judge through the `queue` backend): rubrics, per-paper curves and
@@ -132,16 +224,17 @@ its length) for the rebuild to recover 90% of the rubric.
 
 **Memorisation.** The two papers published before the model's training cutoff start at
 d ≈ 0.56 from the title alone; everything newer starts at 0.75-1.00. For such papers R_M(D)
-partly measures what the model remembers, not what the authors contributed. Compare drafts
+is shorter because the model remembers the paper. Compare drafts
 and papers newer than the model.
 
 ## Lasting vs expiring
 
 - Lasting: compare your input with the output on several measures at once; use a
-  wrong-prompt control; rate-distortion over prompts as the most direct measure of what a
-  brief contributes; blind rubric grading; validate the judge before trusting a curve.
-- Expiring (Dec 2026): the model names and LM Studio folder names in `pmi.MLX_MODELS` and
-  the defaults; the claim that 8-14B models are enough to judge; the prose calibration
+  wrong-prompt control; log your input as you go, because the finished text
+  alone does not give it back; blind rubric grading; validate the judge before trusting a curve.
+- Expiring (Dec 2026): the stretch factors in `share.STRETCH`, fitted against one 27B model; the
+  character model as the default gauge (`share.DEFAULT_MODEL`); the model names and LM Studio folder names in `pmi.MLX_MODELS` and
+  the defaults; the judge ratings; the prose calibration
   constant (10.89 bits per token; recompute with `text.calibrate`).
 
 ## Caveats

@@ -8,7 +8,7 @@ that input a different way:
   ngram   character n-gram surprisal and pointwise mutual information (no downloads)
   pmi     language-model surprisal, PMI and KL with a local open-weight model
   ncd     normalised compression distance between your prompt and the reply
-  rmd     R_M(D): the shortest brief from which model M rebuilds a text to distortion D
+  rmd     (experimental) R_M(D): how much model M must be told to rebuild a text to distortion D
 
 See README.md for what each number means and where it fails.
 """

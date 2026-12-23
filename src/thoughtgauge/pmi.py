@@ -41,6 +41,7 @@ MLX_MODELS = {  # alias -> folder under STORE; LM Studio folder names, Dec 2026 
     "gemma3-270m": "lmstudio-community/gemma-3-270m-it-MLX-4bit",
     "gemma3-1b": "mlx-community/gemma-3-1b-it-4bit",
     "gemma4-e2b": "lmstudio-community/gemma-4-E2B-it-MLX-4bit",
+    "qwen38-27b": "lmstudio-community/Qwen3.8-27B-MLX-4bit",
 }
 
 
@@ -141,7 +142,7 @@ def encode(lm, text):
     return lm.hf(text, add_special_tokens=False)["input_ids"]
 
 
-def run_turn(lm, prefixes, target, max_ctx):
+def run_turn(lm, prefixes, target, max_ctx, kl=True):
     """prefixes: list of strings. Returns per-prefix target surprisal (bits), KL of prefix 0 against each other, n tokens.
     The target is tokenized once, on its own, so every condition scores the same token sequence."""
     t = encode(lm, target)[: max_ctx // 2]
@@ -166,7 +167,7 @@ def run_turn(lm, prefixes, target, max_ctx):
             S[k] += sum(lm.pick(full, x))
             prev[k] = lm.last(lp)
             rows.append(full)
-        for k in range(1, len(states)):
+        for k in range(1, len(states)) if kl else ():
             KL[k] += lm.kl(rows[0], rows[k])
     return S, KL, len(t)
 

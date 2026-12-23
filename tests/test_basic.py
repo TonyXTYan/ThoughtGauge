@@ -65,6 +65,167 @@ class TestNCD(unittest.TestCase):
         self.assertLess(ncd.ncd(a, a[:800]), ncd.ncd(a, b))
 
 
+class FakeLM:
+    """Unigram model over words that has read its own history: enough to exercise share.LMGauge."""
+    class hf:
+        bos_token_id = 0
+        vocab = {}
+
+        def __new__(cls, text, add_special_tokens=False):
+            return {"input_ids": [cls.vocab.setdefault(w, len(cls.vocab) + 1) for w in text.split()]}
+
+    def new(self):
+        return []
+
+    def step(self, state, ids):
+        rows = []
+        for i in ids:
+            state.append(i)
+            rows.append({j: (state.count(j) + 0.01) / (len(state) + 10) for j in set(state)} | {None: 0.01 / (len(state) + 10)})
+        return rows
+
+    def pick(self, lp, nxt):
+        return [-math.log2(r.get(j, r[None])) for r, j in zip(lp, nxt)]
+
+    def last(self, lp):
+        return lp[-1:]
+
+    def cat(self, a, b):
+        return a + b
+
+
+class TestShare(unittest.TestCase):
+    ASK = "Fit the ringdown with two exponentials and report the slower lifetime with its bootstrap interval."
+    REPLY = ("Two exponentials fit the ringdown well. The slower lifetime is 41 ms, with a bootstrap interval of 39 to 43 ms, "
+             "and the faster one is 6 ms. I kept the first millisecond out because the detector was still saturated there.")
+
+    def rows(self, *user, reply=REPLY):
+        return [dict(tool="T", session_id="s", ts="0", role="user", kind=k, text=t) for k, t in user] + [
+            dict(tool="T", session_id="s", ts="1", role="assistant", kind="other", text=reply)]
+
+    def score(self, rows, gauge=None):
+        from thoughtgauge import share
+        gauge = gauge or share.NgramGauge()
+        turns, n = share.session_turns(rows)["s"]
+        return share.share(share.combine(turns, [gauge(t) for t in turns], n), gauge.stretch)
+
+    def test_own_prompt_scores_and_unrelated_does_not(self):
+        r = self.score(self.rows(("typed", self.ASK)))
+        self.assertTrue(0.03 < r["low"] <= r["reading"] <= r["high"], r)
+        self.assertTrue(r["valid"])
+        r = self.score(self.rows(("typed", "Please order the blue curtains for the upstairs hallway before noon on Friday, thanks.")))
+        self.assertLess(r["low"], 0.01)
+
+    def test_pasted_text_earns_nothing(self):
+        r = self.score(self.rows(("pasted", self.ASK), ("typed", "have a look")))
+        self.assertLess(r["low"], 0.01)
+        r = self.score(self.rows(("typed", "have a look\n```\n" + self.ASK + "\n```")))
+        self.assertLess(r["low"], 0.01)
+
+    def test_unread_output_counts_as_the_models(self):
+        rows = self.rows(("typed", self.ASK))
+        a = self.score(rows)
+        extra = [dict(_mark="hook", session_id="s", ts="2"),
+                 dict(tool="T", session_id="s", ts="3", role="assistant", kind="other", text=self.REPLY)]
+        b = self.score(rows + extra)
+        self.assertAlmostEqual(a["reading"] / b["reading"], 2, places=6)
+
+    def test_a_run_of_messages_stays_one_turn(self):
+        from thoughtgauge import share
+        rows = self.rows(("typed", self.ASK), ("typed", "Keep it short.\n```\nreference code\n```"))
+        turns, _ = share.session_turns(rows)["s"]
+        self.assertEqual([t["human"] for t in turns], [self.ASK + "\n\nKeep it short."])
+        self.assertIn("reference code", turns[0]["context"])
+
+    def test_comments_on_a_page_are_the_persons_words(self):
+        rows = self.rows(("other", self.ASK))
+        self.assertLess(self.score_or_zero(rows), 0.01)
+        rows[0]["sub"] = "artifact_comment"
+        self.assertGreater(self.score_or_zero(rows), 0.03)
+
+    def score_or_zero(self, rows):
+        from thoughtgauge import share
+        g = share.NgramGauge()
+        ts, n = share.session_turns(rows)["s"]
+        return share.share(share.combine(ts, [g(t) for t in ts], n))["low"]
+
+    def test_session_without_typed_words_is_the_models(self):
+        from thoughtgauge import share
+        rows = self.rows(("typed", self.ASK))
+        rows += [dict(r, session_id="p", kind="pasted" if r["role"] == "user" else r["kind"]) for r in rows]
+        g = share.NgramGauge()
+        parts = [share.combine(ts, [g(t) for t in ts], n) for ts, n in share.session_turns(rows).values()]
+        one, both = share.share(parts[0]), share.share(share.pool(parts))
+        self.assertEqual(share.share(parts[1])["high"], 0)
+        self.assertAlmostEqual(one["reading"] / both["reading"], 2, places=6)
+
+    def test_a_miscalibrated_scorer_credits_words_that_changed_nothing(self):
+        """Why the range is an estimate. Four equally likely prompts; the model writes A whatever it is told,
+        so the prompt's true influence is zero. A coherent scorer that expects A only after prompt A disagrees."""
+        from thoughtgauge import share
+        given_a, given_other = 0.99, 0.01
+        score = dict(own=-math.log2(given_a), none=-math.log2((given_a + 3 * given_other) / 4),
+                     ctrl=[-math.log2(given_other)] * 3, typed=2.0, seen=1.0)
+        r = share.share(share.combine([dict(human="A", reply="A", reply_chars=1)], [score], 1))
+        self.assertAlmostEqual(r["low"], 0.2945, places=4)
+        self.assertTrue(r["valid"])   # nothing in the log gives it away
+
+    def test_report_calls_itself_an_estimate(self):
+        import contextlib
+        import io
+        from thoughtgauge import share
+        with contextlib.redirect_stdout(io.StringIO()) as o:
+            share.main([os.path.join(EX, "logs")])
+        self.assertIn("not a guarantee", o.getvalue())
+        self.assertNotIn("came from you", o.getvalue())
+
+    def test_rollback_leaves_no_trace(self):
+        from thoughtgauge import share
+        g = share.NgramGauge()
+        t = share.session_turns(self.rows(("typed", self.ASK)))["s"][0][0]
+        a = g(t)
+        t["controls"] = t["controls"][::-1]
+        self.assertEqual(a["ctrl"], g(t)["ctrl"][::-1])
+
+    def test_language_model_gauge(self):
+        from thoughtgauge import share
+        r = self.score(self.rows(("typed", self.ASK)), share.LMGauge(FakeLM(), "fake"))
+        self.assertTrue(0 < r["reading"] <= r["high"] and r["valid"], r)
+
+    def test_cli(self):
+        env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"))
+        p = subprocess.run([sys.executable, "-m", "thoughtgauge", "share", os.path.join(EX, "logs"), "--json", "--files"],
+                           capture_output=True, text=True, env=env)
+        got = [json.loads(ln) for ln in p.stdout.splitlines()]
+        self.assertEqual(len(got), 2, p.stderr)
+        for g in got:
+            self.assertTrue(0 < g["low"] <= g["reading"] <= g["high"] <= 1)
+            self.assertNotIn("text", g)
+
+    def test_edit_counts_added_lines_only(self):
+        self.assertEqual(transcripts.written_text("Edit", {"old_string": "a\nb", "new_string": "a\nb\nb\nc"}), "b\nc")
+
+
+class TestRmdLabel(unittest.TestCase):
+    def test_report_says_experimental_and_warns_about_the_default_judge(self):
+        import contextlib
+        import io
+        from thoughtgauge import rmd
+        self.assertIn("EXPERIMENTAL", rmd.__doc__)
+        for judge, warned in ((rmd.DEFAULT_JUDGE, True), ("lmstudio:qwen/qwen3.8-27b", False)):
+            with tempfile.TemporaryDirectory() as d:
+                os.makedirs(os.path.join(d, "papers"))
+                with open(os.path.join(d, "run_config.json"), "w") as f:
+                    json.dump({"judge": judge}, f)
+                with contextlib.redirect_stdout(io.StringIO()) as o:
+                    rmd.main(["report", "--out", d])
+                with open(os.path.join(d, "results.md")) as f:
+                    md = f.read()
+                for t in (o.getvalue(), md):
+                    self.assertIn("not the author's contribution", t)
+                    self.assertEqual("Do not rely on these numbers" in t, warned)
+
+
 class TestNgram(unittest.TestCase):
     def test_prompt_lowers_surprisal(self):
         try:

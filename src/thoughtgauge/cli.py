@@ -3,12 +3,13 @@ import importlib
 import sys
 
 COMMANDS = {
+    "share": ("share", "estimate how much of an AI session's output traces to your words (start here)"),
     "extract": ("transcripts", "agent logs (Claude Code, Codex) -> scoring set JSONL with controls"),
     "ratio": ("ratios", "typed input tiers vs output, per session"),
     "ngram": ("ngram", "character n-gram surprisal / PMI / KL per turn (needs numpy)"),
     "pmi": ("pmi", "language-model surprisal / PMI / KL per turn (torch or mlx-lm)"),
     "ncd": ("ncd", "normalised compression distance per turn"),
-    "rmd": ("rmd", "R_M(D): rate-distortion over prompts for papers (run, report, validate, status, watch)"),
+    "rmd": ("rmd", "EXPERIMENTAL: how much a model must be told to rebuild a paper, R_M(D) (run, report, validate, status, watch)"),
 }
 
 

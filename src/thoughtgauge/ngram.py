@@ -19,7 +19,10 @@ import os
 import sys
 from multiprocessing import Pool
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:   # only the KL columns need it; `thoughtgauge share` does not
+    np = None
 
 from .text import fmt
 
@@ -204,6 +207,8 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args(argv)
     KLN = a.kl_chars
+    if np is None:
+        ap.error("needs numpy: pip install 'thoughtgauge[ngram]'")
     rows = [json.loads(l) for l in open(a.data)]
     if a.limit:
         rows = rows[: a.limit]
