@@ -41,7 +41,7 @@ can be read while the prompts are at hand, and not reliably from the finished te
 | `ncd` | normalised compression distance: is the reply closer to your words than to another session's? | stdlib | short prompts against long replies all sit near 1 |
 | `ngram` | character n-gram surprisal of the reply with and without your prompt: PMI, KL | numpy | sees spelling and shared words, not meaning |
 | `pmi` | the same with a real language model: surprisal, PMI, net PMI against a wrong-prompt control, KL | torch or mlx-lm, a small local model | the level moves several-fold between model sizes; rankings move much less |
-| `rmd` | R_M(D): the shortest brief from which model M rebuilds the text to distortion D | stdlib + an LLM (local or API) | the model may have memorised the text; the judge may be noisy (validate it) |
+| `rmd` (experimental) | how much model M must be told to rebuild the text, R_M(D); not the author's contribution | stdlib + an LLM (local or API) | the text was written from very different amounts of input (it barely notices); the judge is weak, as the default one is; the model has memorised the text |
 
 The first four, and `share`, work on agent transcripts (Claude Code, Codex): one row per user turn.
 `rmd` works on finished documents: papers, drafts, talk scripts.
@@ -157,13 +157,22 @@ What it does not cover:
 **NCD.** (C(xy) - min(C(x), C(y))) / max(C(x), C(y)) with lzma after the background;
 `ncd_gain` = NCD to the control prompt minus NCD to yours.
 
-**R_M(D).** For one document: build a frozen 50-item rubric; write briefs of k = 0 (title
+**R_M(D), experimental.** This is how much model M must be told to rebuild a text. It is not the
+author's contribution. In 15 model-written texts with known briefs of about 20 to 500 words,
+rebuilt by 7 local decoders, R_M(0.4) barely moved with the length of the brief: the log-log slope is
+0.06 (95% interval -0.01 to 0.13), where 1 would mean it tracks the input. Within one decoder it
+still ranks papers by how much has to be said.
+
+The default judge, Qwen3 14B, agreed poorly with a frontier model's grades: kappa 0.12 to 0.24
+depending on the settings, against 0.90 when the frontier model re-graded its own. It marks almost
+everything as present, so don't rely on a curve made with the defaults.
+
+How it works. For one document: build a frozen 50-item rubric; write briefs of k = 0 (title
 only), 10, 20, 50, 100, 200, 500 and 1000 words; have model M rebuild the document from each
 brief three times; have a blind judge grade each rebuild against the rubric;
 d = 1 - weighted rubric recall. R_M(D) is the brief length at which d falls to D,
 interpolated in log-words, reported at D = 0.4, 0.2 and 0.1, also in bits.
-It is the most direct of the five, because it asks how much has to be said for the model to
-produce the text, but it is also the most expensive. The prompts are written for physics
+It is also the most expensive measure here. The prompts are written for physics
 papers and frozen (their hash is stored with every run).
 
 Validate a small judge before trusting a local curve: `thoughtgauge rmd validate` re-grades
@@ -173,6 +182,8 @@ judge. In the reference run, a frontier judge re-grading with this prompt reache
 and r = 0.997 on per-paper d(k) curves; judge for yourself how close a local judge must come.
 
 ## Example: R_M(D) for eleven arXiv papers
+
+Experimental: read these as how much this one model had to be told, not as what the authors contributed.
 
 `examples/rmd_arxiv_reference/` holds the results of a reference run (Dec 2026, a frontier model
 as author, decoder and judge through the `queue` backend): rubrics, per-paper curves and
@@ -198,17 +209,17 @@ its length) for the rebuild to recover 90% of the rubric.
 
 **Memorisation.** The two papers published before the model's training cutoff start at
 d ≈ 0.56 from the title alone; everything newer starts at 0.75-1.00. For such papers R_M(D)
-partly measures what the model remembers, not what the authors contributed. Compare drafts
+is shorter because the model remembers the paper. Compare drafts
 and papers newer than the model.
 
 ## Lasting vs expiring
 
 - Lasting: compare your input with the output on several measures at once; use a
-  wrong-prompt control; rate-distortion over prompts as the most direct measure of what a
-  brief contributes; blind rubric grading; validate the judge before trusting a curve.
+  wrong-prompt control; log your input as you go, because the finished text
+  alone does not give it back; blind rubric grading; validate the judge before trusting a curve.
 - Expiring (Dec 2026): the stretch factors in `share.STRETCH`, fitted against one 27B model; the
   character model as the default gauge (`share.DEFAULT_MODEL`); the model names and LM Studio folder names in `pmi.MLX_MODELS` and
-  the defaults; the claim that 8-14B models are enough to judge; the prose calibration
+  the defaults; the judge ratings; the prose calibration
   constant (10.89 bits per token; recompute with `text.calibrate`).
 
 ## Caveats

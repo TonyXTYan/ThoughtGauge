@@ -186,6 +186,26 @@ class TestShare(unittest.TestCase):
         self.assertEqual(transcripts.written_text("Edit", {"old_string": "a\nb", "new_string": "a\nb\nb\nc"}), "b\nc")
 
 
+class TestRmdLabel(unittest.TestCase):
+    def test_report_says_experimental_and_warns_about_the_default_judge(self):
+        import contextlib
+        import io
+        from thoughtgauge import rmd
+        self.assertIn("EXPERIMENTAL", rmd.__doc__)
+        for judge, warned in ((rmd.DEFAULT_JUDGE, True), ("lmstudio:qwen/qwen3.8-27b", False)):
+            with tempfile.TemporaryDirectory() as d:
+                os.makedirs(os.path.join(d, "papers"))
+                with open(os.path.join(d, "run_config.json"), "w") as f:
+                    json.dump({"judge": judge}, f)
+                with contextlib.redirect_stdout(io.StringIO()) as o:
+                    rmd.main(["report", "--out", d])
+                with open(os.path.join(d, "results.md")) as f:
+                    md = f.read()
+                for t in (o.getvalue(), md):
+                    self.assertIn("not the author's contribution", t)
+                    self.assertEqual("Do not rely on these numbers" in t, warned)
+
+
 class TestNgram(unittest.TestCase):
     def test_prompt_lowers_surprisal(self):
         try:

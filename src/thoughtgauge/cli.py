@@ -9,7 +9,7 @@ COMMANDS = {
     "ngram": ("ngram", "character n-gram surprisal / PMI / KL per turn (needs numpy)"),
     "pmi": ("pmi", "language-model surprisal / PMI / KL per turn (torch or mlx-lm)"),
     "ncd": ("ncd", "normalised compression distance per turn"),
-    "rmd": ("rmd", "R_M(D): rate-distortion over prompts for papers (run, report, validate, status, watch)"),
+    "rmd": ("rmd", "EXPERIMENTAL: how much a model must be told to rebuild a paper, R_M(D) (run, report, validate, status, watch)"),
 }
 
 
