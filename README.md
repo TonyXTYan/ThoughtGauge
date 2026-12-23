@@ -151,6 +151,7 @@ What it does not cover:
   with a known share exists yet, only the comparison between gauges.
 - **What you did not type.** Files, images and pasted text earn nothing, and choosing between two
   answers counts as the few bits of the word you typed.
+  Comments you leave on a page and voice transcripts do count as your words.
 - **Quality.** It counts information, so a detailed wrong instruction scores as well as a right one.
 
 **NCD.** (C(xy) - min(C(x), C(y))) / max(C(x), C(y)) with lzma after the background;

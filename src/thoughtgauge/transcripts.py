@@ -100,8 +100,12 @@ def written_text(name, a):
     eds = a.get("edits") or [{"old_string": a.get("old_string"), "new_string": a.get("new_string", a.get("new_source"))}]
     out = []
     for e in eds:
-        old = set((e.get("old_string") or "").splitlines())
-        out += [ln for ln in (e.get("new_string") or "").splitlines() if ln not in old]
+        old = collections.Counter((e.get("old_string") or "").splitlines())
+        for ln in (e.get("new_string") or "").splitlines():
+            if old[ln]:
+                old[ln] -= 1
+            else:
+                out.append(ln)
     return "\n".join(out)
 
 

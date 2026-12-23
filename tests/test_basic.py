@@ -130,6 +130,35 @@ class TestShare(unittest.TestCase):
         b = self.score(rows + extra)
         self.assertAlmostEqual(a["reading"] / b["reading"], 2, places=6)
 
+    def test_a_run_of_messages_stays_one_turn(self):
+        from thoughtgauge import share
+        rows = self.rows(("typed", self.ASK), ("typed", "Keep it short.\n```\nreference code\n```"))
+        turns, _ = share.session_turns(rows)["s"]
+        self.assertEqual([t["human"] for t in turns], [self.ASK + "\n\nKeep it short."])
+        self.assertIn("reference code", turns[0]["context"])
+
+    def test_comments_on_a_page_are_the_persons_words(self):
+        rows = self.rows(("other", self.ASK))
+        self.assertLess(self.score_or_zero(rows), 0.01)
+        rows[0]["sub"] = "artifact_comment"
+        self.assertGreater(self.score_or_zero(rows), 0.03)
+
+    def score_or_zero(self, rows):
+        from thoughtgauge import share
+        g = share.NgramGauge()
+        ts, n = share.session_turns(rows)["s"]
+        return share.share(share.combine(ts, [g(t) for t in ts], n))["at_least"]
+
+    def test_session_without_typed_words_is_the_models(self):
+        from thoughtgauge import share
+        rows = self.rows(("typed", self.ASK))
+        rows += [dict(r, session_id="p", kind="pasted" if r["role"] == "user" else r["kind"]) for r in rows]
+        g = share.NgramGauge()
+        parts = [share.combine(ts, [g(t) for t in ts], n) for ts, n in share.session_turns(rows).values()]
+        one, both = share.share(parts[0]), share.share(share.pool(parts))
+        self.assertEqual(share.share(parts[1])["at_most"], 0)
+        self.assertAlmostEqual(one["reading"] / both["reading"], 2, places=6)
+
     def test_rollback_leaves_no_trace(self):
         from thoughtgauge import share
         g = share.NgramGauge()
@@ -154,7 +183,7 @@ class TestShare(unittest.TestCase):
             self.assertNotIn("text", g)
 
     def test_edit_counts_added_lines_only(self):
-        self.assertEqual(transcripts.written_text("Edit", {"old_string": "a\nb", "new_string": "a\nb\nc"}), "c")
+        self.assertEqual(transcripts.written_text("Edit", {"old_string": "a\nb", "new_string": "a\nb\nb\nc"}), "b\nc")
 
 
 class TestNgram(unittest.TestCase):

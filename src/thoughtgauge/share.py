@@ -45,6 +45,7 @@ CONTROLS = 3
 Z = 1.645
 STRETCH = {"ngram": 2.0, "model": 1.5}   # fitted Dec 2026 against Qwen3.8 27B
 CONTEXT_CHARS = 6000
+OWN_WORDS = ("artifact_comment", "voice_transcript")   # rows the readers file apart, but the person's own words
 MAX_REPLY = 12000                # characters scored per reply; the rest counts as the model's
 SEARCH = ["~/.claude/projects/**/*.jsonl", "~/.codex/sessions/**/*.jsonl"]
 
@@ -151,30 +152,46 @@ class LMGauge:
 
 # ---------------------------------------------------------------- log -> turns -> share
 def split_rows(rows):
-    """Move code blocks, logs, quotes and links out of typed rows into pasted ones just before them."""
-    out = []
+    """Take code blocks, logs, quotes and links out of typed rows, and put everything pasted in a run of
+    user messages before the first of them, so that the run stays one turn. Rows come back in time order."""
+    by, out = collections.defaultdict(list), []
     for r in rows:
-        if r.get("role") == "user" and r.get("kind") == "typed":
-            typed, pasted = split_pasted(r["text"])
-            if pasted:
-                out.append(dict(r, kind="pasted", text=pasted))
-            if typed:
-                out.append(dict(r, text=typed))
-        else:
-            out.append(r)
+        by[r["session_id"]].append(r)
+    for rs in by.values():
+        typed, given = [], []
+        for r in sorted(rs, key=lambda r: r["ts"]) + [None]:
+            if r and r.get("role") == "user":
+                if r.get("sub") in OWN_WORDS:
+                    r = dict(r, kind="typed")
+                own, pasted = split_pasted(r["text"]) if r["kind"] == "typed" else (
+                    (r["text"], "") if r["kind"] == "approval" else ("", r["text"]))
+                if own:
+                    typed.append(dict(r, text=own))
+                if pasted:
+                    given.append(dict(r, kind="pasted", text=pasted))
+                continue
+            first = min((x["ts"] for x in typed + given), default="")
+            out += [dict(x, ts=first) for x in given] + typed
+            typed, given = [], []
+            if r:
+                out.append(r)
     return out
 
 
 def session_turns(rows, k=CONTROLS):
-    """{session: (turns with controls, characters of output in the whole session)}"""
-    lines, out = bank(), {}
+    """{session: (turns with controls, characters of output in the whole session)}
+
+    A session with output but no typed words is kept, with no turns: all of it is the model's."""
+    lines = bank()
     total = collections.Counter()
     for r in rows:
         if "_mark" not in r and r["role"] == "assistant":
             total[r["session_id"]] += len(r["text"])
+    out = {s: ([], n) for s, n in total.items()}
     for t in to_turns(split_rows(rows), CONTEXT_CHARS, 1, MAX_REPLY, pasted_as_context=True):
         t["controls"] = controls(t, k, lines)
-        out.setdefault(t["session"], ([], total[t["session"]]))[0].append(t)
+        if t["reply"]:
+            out[t["session"]][0].append(t)
     return out
 
 
@@ -197,7 +214,11 @@ def combine(turns, scores, out_chars):
 
 
 def pool(parts):
-    return {k: sum(p[k] for p in parts) for k in parts[0]}
+    """Several sessions as one. Output of sessions with no typed words costs bits at the others' rate."""
+    c = {k: sum(p[k] for p in parts) for k in parts[0]}
+    scored = sum(p["output_chars"] for p in parts if p["turns"])
+    c["output_bits"] *= c["output_chars"] / scored if scored else 1
+    return c
 
 
 def share(c, stretch=1.0):
@@ -249,7 +270,7 @@ def main(argv=None):
     rows = read_any(paths, files=a.files)
     sessions = session_turns(rows, a.controls)
     if not sessions:
-        ap.error("no turns with both typed words and a reply in " + ", ".join(paths))
+        ap.error("no replies found in " + ", ".join(paths))
     jobs = [(s, t) for s, (ts, _) in sessions.items() for t in ts]
     if a.model:
         lm = (pmi.MlxLM(a.model, a.dtype, a.store) if a.backend == "mlx" else pmi.TorchLM(a.model, a.dtype))
@@ -272,8 +293,9 @@ def main(argv=None):
         by[s].append(x)
     parts = {s: combine(ts, by[s], n) for s, (ts, n) in sessions.items()}
     if a.json:
+        last = {r["session_id"]: r["ts"] for r in sorted(rows, key=lambda r: r["ts"]) if "_mark" not in r}
         for s, c in parts.items():
-            print(json.dumps(dict(session=s, ts=sessions[s][0][-1]["ts"], gauge=gauge.name, files=a.files,
+            print(json.dumps(dict(session=s, ts=last[s], gauge=gauge.name, files=a.files,
                                   **{k: v if isinstance(v, bool) else round(v, 5) for k, v in share(c, gauge.stretch).items()}, turns=c["turns"],
                                   typed_words=c["typed_words"], output_chars=c["output_chars"])))
         return 0
