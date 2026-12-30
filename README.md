@@ -14,15 +14,20 @@ came back. A longer brief brings back more. The measure is how long the brief ha
 
 ![Eight panels, one per model: the share of key points recovered rises with the length of the brief](docs/rmd_curves.svg)
 
-**Reading one curve.** The orange line in the first panel is one paper, the author's first as lead, rebuilt by Qwen4 35B.
-A brief of 93 words brings back 33% of the key points, and one of 483 words 84%. To get 60% back, so to lose no more
-than 40%, this model needs about 280 words. That is R_M(0.4) for this paper and this model.
+**Reading a curve.** Take the orange line in the second panel: one paper, the author's first as lead, rebuilt by Flint
+40B. Decide how much of the paper may get lost, and read how many words the brief needs. Here losing half takes a brief of
+about 200 words, losing a quarter 400 and losing a tenth 820. That relation is R_M(D), where D is the share lost. The
+[project page](https://tonyxtyan.github.io/ThoughtGauge/) draws it for all twenty papers.
+
+No level is special: the curve is the measure, so choose D for what you need. The order of the papers moves with it too:
+54 of the 190 pairs of papers swap places between D = 0.7 and 0.2.
 
 **Before you read anything into it:**
 
 - **It doesn't count what the authors contributed.** On 15 model-written texts whose briefs were known, of about 20 to 500
-  words, the length that R_M(0.4) asks for barely moved with the length really used: the log-log slope is 0.06 (95%
-  interval -0.01 to 0.13), where 1 would mean it tracks the input. It isn't a score of quality either.
+  words, the length it asks for barely moved with the length really used. Whichever level you take from D = 0.2 to 0.7, the
+  log-log slope is between -0.03 and 0.10, where 1 would mean it tracks the input. At 0.4 it is 0.06 (95% interval -0.01 to
+  0.13). It isn't a score of quality either.
 - **Claude wrote the briefs and graded the rebuilds.** No local model passed the check as a judge.
 - **Compare brief lengths only within one panel.** The length belongs to the model as much as to the paper: a model that
   knows more, or has seen the paper, needs telling less.
@@ -45,7 +50,8 @@ the message is a paper, what you send is a brief, and the receiver is a language
 3. **Rebuild.** M writes the paper from one brief and what it already knows, three times per brief.
 4. **Grade.** A judge who isn't told which brief was used gives each key point a score s of 0, 0.5 or 1. The loss is
    d(k) = 1 - sum(w s) / sum(w), averaged over the three rebuilds from k words.
-5. **Read off.** R_M(D) = min {k : d(k) <= D}, interpolated in log k between two brief lengths.
+5. **Read off.** R_M(D) = min {k : d(k) <= D}, interpolated in log k between two brief lengths. The tool
+   prints it at D = 0.4, 0.2 and 0.1, which is only a habit.
 
 Rate-distortion theory takes the best of all possible briefs. This takes the ones that were written, so a better brief
 could be shorter. A low R_M(D) says that the paper is easy for this model to fill in, which can mean familiar, short on

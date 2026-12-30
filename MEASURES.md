@@ -146,7 +146,9 @@ if either required distance is undefined.
 **R_M(D), experimental.** This is how much model M must be told to rebuild a text. It is not the
 author's contribution. In 15 model-written texts with known briefs of about 20 to 500 words,
 rebuilt by 7 local decoders, R_M(0.4) barely moved with the length of the brief: the log-log slope is
-0.06 (95% interval -0.01 to 0.13), where 1 would mean it tracks the input. Within one decoder it
+0.06 (95% interval -0.01 to 0.13), where 1 would mean it tracks the input. At other levels it is as flat: 0.08, 0.10,
+0.07, 0.06, 0.03 and -0.03 for D = 0.7, 0.6, 0.5, 0.4, 0.3 and 0.2 (9 of the 105 rebuilt texts never reached 0.3, and 24
+never reached 0.2; they are left out). Within one decoder it
 still ranks papers by how much has to be said.
 
 The default judge, Qwen3 14B, agreed poorly with a frontier model's grades: kappa 0.12 to 0.24
