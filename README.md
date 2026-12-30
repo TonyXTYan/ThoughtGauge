@@ -10,17 +10,16 @@ The [project page](https://tonyxtyan.github.io/ThoughtGauge/) shows both, with p
 ## How much a model must be told to rebuild a paper
 
 Give a model a short brief of a paper and ask it to write the whole paper. Then check which of the paper's 50 key points
-came back. A longer brief brings back more. The measure is how long the brief has to be.
+are missing: that share is the loss. A longer brief loses less. The measure is how long the brief has to be.
 
-![Eight panels, one per model: the share of key points recovered rises with the length of the brief](docs/rmd_curves.svg)
+![Eight panels, one per model: the share of key points lost falls as the brief gets longer](docs/rmd_curves.svg)
 
 **Reading a curve.** Take the orange line in the second panel: one paper, the author's first as lead, rebuilt by Flint
-40B. Decide how much of the paper may get lost, and read how many words the brief needs. Here losing half takes a brief of
-about 200 words, losing a quarter 400 and losing a tenth 820. That relation is R_M(D), where D is the share lost. The
-[project page](https://tonyxtyan.github.io/ThoughtGauge/) draws it for all twenty papers.
+40B. The longer the brief, the less gets lost. Read it backwards for R_M(D): go across from a loss D to the line, then down
+to the words. Here losing half takes a brief of about 200 words, losing a quarter 400 and losing a tenth 820.
 
-No level is special: the curve is the measure, so choose D for what you need. The order of the papers moves with it too:
-54 of the 190 pairs of papers swap places between D = 0.7 and 0.2.
+No level is special: the curve is the measure. The order of the papers changes along it too: 54 of the 190 pairs of papers
+swap places between D = 0.7 and 0.2.
 
 **Before you read anything into it:**
 
@@ -33,10 +32,10 @@ No level is special: the curve is the measure, so choose D for what you need. Th
   knows more, or has seen the paper, needs telling less.
 
 Each line is one published arXiv paper: the mean of three rebuilds per length, which are the dots. "The author" is the
-author of ThoughtGauge. Orange bars are 95% intervals from the scatter between rebuilds, cut off at 100%; they leave out
+author of ThoughtGauge. Orange bars are 95% intervals from the scatter between rebuilds, cut off at 0%; they leave out
 the choice of brief and the grading. One paper starts at 100 words, because its shorter briefs were wrong.
 
-Dots near zero from 100 words up are kept, and they widen the error bars. Twenty of them are replies that were not a
+Dots near 100% from 100 words up are kept, and they widen the error bars. Twenty of them are replies that were not a
 paper: 18 from QwQ 32B and one from R1 Distill Qwen 14B were empty or a short note, and one from Qwen4 35B was an empty
 web page. One more, from R1 Distill Qwen 14B, was a full paper that matched no key point.
 
