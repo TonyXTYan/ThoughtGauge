@@ -10,5 +10,5 @@ Thanks for helping. A few ground rules:
 - The R_M(D) prompts in `rmd.py` are frozen; their hash goes into every run. A change to them is
   a new version of the measure: `PROMPTS_SHA` changes by itself, so say why in the pull request.
 - Model names and defaults expire. Mark them with a month (for example "Dec 2026").
-- Run `pytest -q tests` before opening a pull request. Tests must run without model downloads, network
-  or secrets (use the `mock` backend, fake LMs, or the tiny random model in `tests/test_language_model.py`).
+- Run `pytest -q tests` before opening a pull request. Tests must run without models or network
+  (use the `mock` backend and fake LMs).
