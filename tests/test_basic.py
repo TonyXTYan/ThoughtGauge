@@ -177,7 +177,21 @@ class TestShare(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()) as o:
             share.main([os.path.join(EX, "logs")])
         self.assertIn("not a guarantee", o.getvalue())
-        self.assertNotIn("came from you", o.getvalue())
+        self.assertIn("does not measure ideas", o.getvalue())
+        self.assertNotIn("came from you", o.getvalue())   # the log can't show that, see the test above
+
+    def test_readme_shows_the_output_and_never_the_75_percent_alone(self):
+        import contextlib
+        import io
+        from thoughtgauge import share
+        with contextlib.redirect_stdout(io.StringIO()) as o:
+            share.main([os.path.join(EX, "logs")])
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+            readme = f.read()
+        self.assertIn([ln for ln in o.getvalue().splitlines() if ln.startswith("Estimated share")][0], readme)
+        for part in readme.split("\n\n"):
+            if "75%" in part:
+                self.assertIn("31%", part)
 
     def test_rollback_leaves_no_trace(self):
         from thoughtgauge import share

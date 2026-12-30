@@ -1,3 +1,5 @@
+EXPERIMENTAL: R(D) is how many words this decoder must be told to rebuild the text. It is not the author's contribution.
+
 | paper | words | R(0.4) | R(0.2) | R(0.1) | d at k=0 | d at k=1000 |
 |---|---|---|---|---|---|---|
 | 2411.08356v4 (2024), Bell test proposal with helium atoms | 4806 | 75 | 249 | 370 | 0.57 | 0.00 |

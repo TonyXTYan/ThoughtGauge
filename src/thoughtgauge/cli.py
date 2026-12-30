@@ -3,7 +3,7 @@ import importlib
 import sys
 
 COMMANDS = {
-    "share": ("share", "estimate how much of an AI session's output traces to your words (start here)"),
+    "share": ("share", "estimate how much of the wording in an AI session's replies your words predict (start here)"),
     "extract": ("transcripts", "agent logs (Claude Code, Codex) -> scoring set JSONL with controls"),
     "ratio": ("ratios", "typed input tiers vs output, per session"),
     "ngram": ("ngram", "character n-gram surprisal / PMI / KL per turn (needs numpy)"),
@@ -17,6 +17,8 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if not argv or argv[0] in ("-h", "--help") or argv[0] not in COMMANDS:
         print("usage: thoughtgauge <command> [args]\n")
+        print('A "words that came from you" meter for writing done with AI. It gives estimates, and it follows')
+        print("wording: it does not measure ideas or thought.\n")
         for k, (_, h) in COMMANDS.items():
             print(f"  {k:8} {h}")
         if argv and argv[0] in ("--version", "-V"):

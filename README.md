@@ -1,11 +1,17 @@
 # ThoughtGauge
 
-How much of an AI-assisted text came from the person, and how much from the model?
+A "words that came from you" meter for writing done with AI. It estimates how much of the wording in
+a model's replies can be predicted from the words you typed. It does not measure ideas or thought.
 
-**What "thought" means here.** The *thought* in a text is the input from the person that
-the model could not have supplied on its own. No method in this package measures thought
-directly. Each one estimates that input a different way, with its own blind spots, and the
-honest reading is to run several and see where they agree.
+**What "came from you" means here.** Your words predict that part of the wording, according to one
+scorer. That is not proof that they caused it: the model might have written the same thing without you.
+The result is one share for the whole text, counted in bits, and it does not mark which words are yours.
+
+**Why it is still called ThoughtGauge.** The question behind it is how much of the *thought* in a text
+is yours: the input that the model could not have supplied on its own. Nothing in this package measures
+that. Wording is what it can measure, and wording is a poor stand-in. If a score followed ideas, saying
+the same thing in new words would move it less than changing one fact. With a 27B model that held in only
+31% of 290 turns, against a pass mark of 65%: [the rewording test, failed](#the-rewording-test-failed).
 
 ## One command
 
@@ -17,14 +23,16 @@ thoughtgauge share path/to/log.jsonl   # one session, or a folder of them
 It prints a range, here for the made-up sessions in `examples/logs/`:
 
 ```
-Estimated share of the replies that traces to your words: 9.2% to 94%.
+Estimated share of the wording in the replies that your words predict: 9.2% to 94%.
 ```
 
 This is a heuristic estimate of predictive information, relative to the chosen scorer and its
-control prompts. It is not a guarantee that so much of the text came from you.
+control prompts. It is not a guarantee that so much of the text came from you, and it says nothing
+about whose ideas are in it.
 
 It runs on your machine, calls no API and needs nothing beyond Python. The range is wide
-because the default gauge compares spelling. A local language model reads higher and narrows it:
+because the default gauge compares spelling. A local language model reads higher and narrows it, but
+it follows wording too:
 
 ```
 thoughtgauge share --model qwen38-27b  # Mac, a model LM Studio has already downloaded
@@ -38,12 +46,15 @@ estimate needs your prompts, and the finished text alone does not give them back
 
 ## All measures
 
+None of these measures ideas. When several agree, the number depends less on the scorer, but it is still
+a number about wording.
+
 | command | estimates | needs | fails when |
 |---|---|---|---|
 | `ratio` | typed input (raw, loose, strict tiers) against output tokens, also as compressed "prose-equivalent" tokens | stdlib | one sentence carrying the key idea counts the same as "make it blue" |
 | `ncd` | normalised compression distance: is the reply closer to your words than to another session's? | stdlib | short prompts against long replies all sit near 1 |
 | `ngram` | character n-gram surprisal of the reply with and without your prompt: PMI, KL | numpy | sees spelling and shared words, not meaning |
-| `pmi` | the same with a real language model: surprisal, PMI, net PMI against a wrong-prompt control, KL | torch or mlx-lm, a small local model | the level moves several-fold between model sizes; rankings move much less |
+| `pmi` | the same with a real language model: surprisal, PMI, net PMI against a wrong-prompt control, KL | torch or mlx-lm, a small local model | the same idea comes in new words ([test](#the-rewording-test-failed)); the level moves several-fold between model sizes, rankings much less |
 | `rmd` (experimental) | how much model M must be told to rebuild the text, R_M(D); not the author's contribution | stdlib + an LLM (local or API) | the text was written from very different amounts of input (it barely notices); the judge is weak, as the default one is; the model has memorised the text |
 
 The first four, and `share`, work on agent transcripts (Claude Code, Codex): one row per user turn.
@@ -115,7 +126,7 @@ repetition and boilerplate.
 **Surprisal and PMI** (`ngram`, `pmi`). With context c, your prompt p, reply r and a prompt
 p~ from another session, a frozen model q gives S(r|c,p), S(r|c), S(r|c,p~) and
 S(p|c). PMI = S(r|c) - S(r|c,p) is how many bits of the reply your prompt explains;
-net PMI = S(r|c,p~) - S(r|c,p) is what your words did beyond any user turn;
+net PMI = S(r|c,p~) - S(r|c,p) is what your words explain beyond any user turn;
 KL summed over the reply estimates the same quantity with less variance.
 "Transfer" = PMI / S(p|c) is bits of reply explained per bit you supplied.
 
@@ -157,6 +168,7 @@ other scorers. None of them measures what the words caused:
 
 What it does not cover:
 
+- **Ideas.** The score follows wording: see [the rewording test](#the-rewording-test-failed).
 - **Cause.** Showing that needs the same conversation rerun without your words on the model that wrote
   it. A log can't do that.
 - **Other scorers.** "Share" is relative to q. A scorer stronger than the 27B model may read above
@@ -196,6 +208,43 @@ judged by a frontier model) and reports agreement, Cohen's kappa and the d(k) cu
 judge. In the reference run, a frontier judge re-grading with this prompt reached kappa 0.90
 and r = 0.997 on per-paper d(k) curves; judge for yourself how close a local judge must come.
 
+## The rewording test, failed
+
+**Question.** Does the score follow what you said, or how you worded it? Take a real prompt and make two
+changed copies: one says the same thing in new words, the other keeps the words but changes one fact. Score
+the same, unchanged reply against each. A turn counts as recognised when the rewording moves net PMI less
+than the changed fact does. Net PMI is the kind of credit that `pmi` reports and `share` adds up.
+
+**Pass mark, fixed before scoring.** Qwen3.8 27B recognises at least 65% of the turns, and the lower end of
+its 95% interval is above 50%.
+
+| scorer | main test, 290 turns (30 Dec 2026) | first look, 60 turns (23 Dec 2026) |
+|---|---|---|
+| Qwen3.8 27B | **31%** (26 to 37), failed | 75% (63 to 84) |
+| Qwen3 32B | 33% (28 to 38) | not run |
+| SmolLM2 1.7B | 30% (25 to 36) | 47% (35 to 59) |
+| Qwen3 0.6B base | 25% (21 to 30) | 52% (39 to 64) |
+| character model (`ngram`) | not run | 23% (14 to 35) |
+
+Brackets are 95% Wilson intervals. The main test was run to check the 75%, and it did not hold up, so please
+don't quote the 75% without the 31%. A bigger model did not help either: the 27B and the 32B model
+don't differ (exact McNemar p = 0.69).
+
+What this test can't tell you:
+
+- **Why the result dropped.** Claude wrote the changed prompts for the first 60 turns and Gemma 4 31B for the
+  290. The turns were different too. No run separates the two.
+- **That reworded prompts earn nothing.** They earn most of the credit. Over the 290 turns the 27B model kept
+  82% of its total net PMI after rewording and 90% after a changed fact (worked out after the result was
+  known). The comparison is also uneven: a typical rewording changed 83% of the words, a typical fact change
+  one word.
+- **Whether every rewrite was good.** Automatic checks dropped 10 of 300 prompts. The planned reading of 30
+  pairs by a person was waived before the result was seen, and they were only looked over afterwards, so
+  that look was not blind.
+- **What happens when the model rewords your idea.** Only prompts were changed, never replies.
+- **Other people.** All the prompts came from one person's sessions with AI agents. They are private, so this
+  repository holds the counts and not the data.
+
 ## Example: R_M(D) for eleven arXiv papers
 
 Experimental: read these as how much this one model had to be told, not as what the authors contributed.
@@ -229,12 +278,13 @@ and papers newer than the model.
 
 ## Lasting vs expiring
 
-- Lasting: compare your input with the output on several measures at once; use a
+- Lasting: before you say that a gauge follows ideas, reword the input and change one fact in it, and see
+  which moves the score more; compare your input with the output on several measures at once; use a
   wrong-prompt control; log your input as you go, because the finished text
   alone does not give it back; blind rubric grading; validate the judge before trusting a curve.
 - Expiring (Dec 2026): the stretch factors in `share.STRETCH`, fitted against one 27B model; the
   character model as the default gauge (`share.DEFAULT_MODEL`); the model names and LM Studio folder names in `pmi.MLX_MODELS` and
-  the defaults; the judge ratings; the prose calibration
+  the defaults; the judge ratings; the rewording scores, which belong to four scorers; the prose calibration
   constant (10.89 bits per token; recompute with `text.calibrate`).
 
 ## Caveats

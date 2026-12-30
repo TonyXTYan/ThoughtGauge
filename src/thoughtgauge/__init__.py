@@ -1,8 +1,10 @@
-"""ThoughtGauge: estimates of how much of an AI-assisted text came from the person.
+"""ThoughtGauge: a "words that came from you" meter for writing done with AI.
 
-"Thought" here means the input from the person that the model could not have supplied
-on its own. No method in this package measures thought directly; each one estimates
-that input a different way:
+It estimates how much of the wording in a model's replies can be predicted from the words
+you typed. That is not proof that your words caused it, and it does not measure ideas or
+thought (the input that the model could not have supplied on its own): with a 27B scorer,
+rewording a prompt moved the score less than changing one fact in only 31% of 290 turns,
+against a pass mark of 65%. See "The rewording test, failed" in README.md.
 
   ratios  token counts of what you typed (in tiers) against what came out
   ngram   character n-gram surprisal and pointwise mutual information (no downloads)

@@ -1,7 +1,8 @@
-"""One session log in, an estimate of how much of its output traces to your words out. No API calls.
+"""One session log in, an estimate of how much of the wording in its output your words predict out. No API calls.
 
 The result is a heuristic: predictive information relative to one scorer and its control
-prompts. It is not a bound on what your words caused.
+prompts. It is not a bound on what your words caused, and it follows wording, not ideas (see "The
+rewording test, failed" in the README).
 
 For turn t let c be the conversation so far, p what you typed, r the reply, p~ a made-up
 prompt of the same length, and S(.) surprisal in bits under a frozen scorer q.
@@ -252,8 +253,9 @@ def _score(args):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="thoughtgauge share",
-                                 description="Estimate how much of an AI session's output traces to your words. Runs locally. "
-                                             "A heuristic relative to the chosen gauge, not a bound.")
+                                 description="Estimate how much of the wording in an AI session's output your words predict. Runs locally. "
+                                             "A heuristic relative to the chosen gauge, not a bound. It follows "
+                                             "wording and does not measure ideas or thought.")
     ap.add_argument("logs", nargs="*", help="session .jsonl files or folders (default: your newest Claude Code or Codex session)")
     ap.add_argument("--model", default=DEFAULT_MODEL, help="score with this local language model instead of the character model")
     ap.add_argument("--backend", choices=["mlx", "torch"], default="mlx" if sys.platform == "darwin" else "torch")
@@ -320,15 +322,16 @@ def report(parts, gauge, files):
     c = pool(list(parts.values()))
     r = share(c, gauge.stretch)
     what = "replies and files" if files else "replies"
-    print(f"Estimated share of the {what} that traces to your words: {pct(r['low'])} to {pct(r['high'])}.")
+    print(f"Estimated share of the wording in the {what} that your words predict: {pct(r['low'])} to {pct(r['high'])}.")
     print("  An estimate by one gauge, not a guarantee: it can credit you for text the model would have written anyway.")
+    print("  It follows wording and does not measure ideas: see the failed rewording test in the README.")
     print(f"  You typed {c['typed_words']:,} words in {c['turns']} turns; the output is {c['output_chars']:,} characters.")
     print(f"  Gauge: {gauge.name}, best reading {pct(r['reading'])}.")
     if not r["valid"]:
         print("  Do not trust this one: the gauge credits you with more than you typed. Try another model.")
     if gauge.name == "ngram":
-        print("  This gauge compares spelling, so it misses ideas the model reworded.")
-        print("  A local language model usually reads higher and narrows the range: --model NAME")
+        print("  This gauge compares spelling, so it can miss your point when the model puts it in other words.")
+        print("  A local language model usually reads higher and narrows the range, but follows wording too: --model NAME")
 
 
 if __name__ == "__main__":
