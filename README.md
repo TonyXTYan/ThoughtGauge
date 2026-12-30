@@ -51,7 +51,9 @@ the message is a paper, what you send is a brief, and the receiver is a language
 4. **Grade.** A judge who isn't told which brief was used gives each key point a score s of 0, 0.5 or 1. The loss is
    d(k) = 1 - sum(w s) / sum(w), averaged over the three rebuilds from k words.
 5. **Read off.** R_M(D) = min {k : d(k) <= D}, interpolated in log k between two brief lengths. The tool
-   prints it at D = 0.4, 0.2 and 0.1, which is only a habit.
+   prints it at D = 0.4, 0.2 and 0.1, which is only a habit. One known gap: when the title alone already gets under D and a
+   longer brief does worse, it gives a later crossing or none ([issue 11](https://github.com/TonyXTYan/ThoughtGauge/issues/11)). At the levels it
+   prints, that never happened in the curves here.
 
 Rate-distortion theory takes the best of all possible briefs. This takes the ones that were written, so a better brief
 could be shorter. A low R_M(D) says that the paper is easy for this model to fill in, which can mean familiar, short on
@@ -92,6 +94,9 @@ It gives a model three jobs:
 One paper takes 56 model calls: the key points, 7 briefs, 24 rebuilds and 24 grades. A judge on the Anthropic API grades
 six at a time, which makes 36. Every answer is saved, so a stopped run picks up where it was. PDFs also need
 `pip install ".[pdf]"`, and the plot `".[plot]"`.
+
+**Use a new `--out` whenever you change the paper, a model or a setting.** The tool doesn't notice the change and would
+reuse the old answers ([issue 12](https://github.com/TonyXTYan/ThoughtGauge/issues/12)).
 
 To use a local judge, check it first: let it grade a run that a judge you trust has graded.
 
