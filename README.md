@@ -57,9 +57,10 @@ pip install ".[mlx]"                   # Apple silicon, with a model LM Studio h
 thoughtgauge share examples/logs --model qwen38-27b
 ```
 
-**What has been run (Dec 2026).** On Linux: the install, the three `share` commands and the test suite.
-Not run: `share` on macOS or Windows, or with a real language model. Its `--model` path has only been tried
-with a tiny model with random weights, which shows that the code runs and nothing about its accuracy.
+**What has been run (Dec 2026).** On Linux: the install, the three `share` commands and the test suite. On macOS:
+the test suite only. Not run: anything on Windows, and `share` with a real language model, on any system. Its
+`--model` path has only been tried with tiny models with random weights, on the `torch` backend. That shows that
+the code runs and nothing about its accuracy.
 
 ## What the number means
 
