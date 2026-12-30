@@ -7,109 +7,117 @@
 <meta name="description" content="Estimate how much of the wording in an AI's replies can be predicted from what you typed. Runs on your machine. It follows wording, not ideas.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#13212e;--mute:#52616d;--rule:#d5dee5;--field:#0b3c66;--on:#fff;--on2:#c4d9ea;--sheet:#fff;--line:#0b6fc2;--faint:#9fc9ec;--bar:#7cc4f5;--fail:#c0271f;--lead:#e8590c;--author:#dcb48f;--head:#94b2d1;--recent:#c6cbd0;--code:#eef3f7;
---b1:#e0f1fd;--b2:#b8e0fb;--b3:#84c8f6;--b4:#4fb0f0}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101a23;--ink:#e6edf3;--mute:#a3b3c0;--rule:#2c3c49;--field:#0a2e4e;--sheet:#152430;--line:#5cb3f5;--faint:#2f5c80;--bar:#2f86c4;--fail:#ff8a80;--lead:#ff7a3d;--author:#8f7052;--head:#4f7599;--recent:#58656f;--code:#1a2935;--b1:#173a55;--b2:#1a4d74;--b3:#1b5a87;--b4:#1c6ea6}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#101a23;--ink:#e6edf3;--mute:#a3b3c0;--rule:#2c3c49;--field:#0a2e4e;--sheet:#152430;--line:#5cb3f5;--faint:#2f5c80;--bar:#2f86c4;--fail:#ff8a80;--lead:#ff7a3d;--author:#8f7052;--head:#4f7599;--recent:#58656f;--code:#1a2935;--b1:#173a55;--b2:#1a4d74;--b3:#1b5a87;--b4:#1c6ea6}
+:root{color-scheme:light;--paper:#fff;--ink:#000;--soft:#444;--line:#d8d8d8;--rule:#9a9a9a;--edge:#8a8a8a;--code:#f2f2f2;--link:#03b;--seen:#61308f;--track:#dcdcdc;--bar:#3b78d8;--fail:#c0271f;--lead:#e8590c;--author:#dcb48f;--head:#94b2d1;--recent:#c6cbd0;--b1:#e0f1fd;--b2:#b8e0fb;--b3:#84c8f6;--b4:#4fb0f0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#000;--ink:#dedede;--soft:#a8a8a8;--line:#333;--rule:#6a6a6a;--edge:#757575;--code:#242424;--link:#8fb6f2;--seen:#c0a6e2;--track:#3a3a3a;--bar:#2f86c4;--fail:#ff8a80;--lead:#ff7a3d;--author:#8f7052;--head:#4f7599;--recent:#58656f;--b1:#12324a;--b2:#184669;--b3:#1a5580;--b4:#1b679c}}
+:root[data-theme=dark]{color-scheme:dark;--paper:#000;--ink:#dedede;--soft:#a8a8a8;--line:#333;--rule:#6a6a6a;--edge:#757575;--code:#242424;--link:#8fb6f2;--seen:#c0a6e2;--track:#3a3a3a;--bar:#2f86c4;--fail:#ff8a80;--lead:#ff7a3d;--author:#8f7052;--head:#4f7599;--recent:#58656f;--b1:#12324a;--b2:#184669;--b3:#1a5580;--b4:#1b679c}
+/* The Academic look of https://tonyxtyan.github.io/PhysicsKits/: Arial, serif for formulas alone, blue underlined links, and one table with thin lines. */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "STIX Two Text",Charter,"Bitstream Charter",Cambria,Georgia,serif;overflow-x:clip}
-.in{max-width:1160px;margin:0 auto;padding:0 20px}
-h1,h2,h3{line-height:1.12;font-weight:600;text-wrap:balance}
-h1{font-size:clamp(32px,5vw,52px);max-width:19em;margin:0 0 18px}
-h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 14px;max-width:24em}
-h3{font-size:21px;margin:34px 0 8px}
-p,ul,ol{max-width:41em;margin:0 0 16px}
-li{margin-bottom:8px}
-a{color:var(--line)}
-section{padding:64px 0 0}
-small,.note,figcaption{font-size:15.5px;line-height:1.5;color:var(--mute)}
-pre,code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:14.5px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 Arial,Helvetica,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+h1,h2,h3{font-weight:bold;margin:0}
+h1{font-size:28px;line-height:32px}
+h2{font-size:18px;line-height:22px}
+h3{font-size:16px;line-height:22px;margin:20px 0 4px}
+p,ul,ol{max-width:46em;margin:0 0 12px}
+ul{padding-left:20px}
+li{margin-bottom:6px}
+a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em}
+a:visited{color:var(--seen)}
+.note,figcaption{font-size:14px;line-height:19px}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:14px}
 code{overflow-wrap:anywhere}
-pre{background:var(--code);padding:14px 16px;margin:0 0 16px;overflow-x:auto;line-height:1.5;border-radius:4px}
-figure{margin:24px 0}
-:focus-visible{outline:3px solid var(--line);outline-offset:2px}
-/* first screen */
-header{background:var(--field);color:var(--on);padding:26px 0 44px}
-header a{color:var(--on)}
-nav{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline;margin-bottom:46px;font-size:17px}
-nav strong{font-size:21px;margin-right:auto}
-nav a{padding:8px 0}
-.intro{font-size:20px;line-height:1.5;color:var(--on2);max-width:37em;margin-bottom:34px}
-.demo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px 36px}
+pre{background:var(--code);padding:8px 12px;margin:0 0 12px;overflow-x:auto;line-height:19px}
+figure{margin:16px 0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+header{padding:20px 20px 0}
+header p{margin:12px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin:16px 0 12px}
+nav a:last-child{margin-left:auto}
+/* one table: the name of a part at the left, the part at the right */
+main{margin:0 20px}
+section{display:grid;grid-template-columns:204px minmax(0,1fr);border:1px solid var(--rule);margin-top:-1px}
+.name{padding:10px 12px;border-right:1px solid var(--rule)}
+.name p{margin:4px 0 0;font-size:14px;line-height:19px}
+.cell{padding:10px 12px}
+.cell>:last-child{margin-bottom:0}
+/* one reply, four prompts */
+.demo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);margin:-10px -12px 0;border-bottom:1px solid var(--rule)}
+.demo>div{padding:10px 12px}
+.demo>.sheet{border-left:1px solid var(--rule)}
 fieldset{border:0;padding:0;margin:0}
-legend{padding:0;margin-bottom:8px;font-size:17px}
-.pick{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:0 6px;align-items:center;min-height:58px;padding:6px 10px 10px 8px;margin:0 -8px;border-radius:4px;cursor:pointer}
-.pick:has(:checked){background:rgba(255,255,255,.14)}
-.pick:focus-within{outline:3px solid #fff}
-.pick input{width:18px;height:18px;margin:0;accent-color:#7cc4f5}
-.pick b{font-weight:400}
-.pick:has(:checked) b{font-weight:600}
-.pick output,.pick .val{font-size:17px;white-space:nowrap}
-.track{grid-column:2/4;position:relative;height:10px;background:rgba(255,255,255,.2);border-radius:2px;margin-top:4px}
-.track i{position:absolute;top:0;bottom:0;background:#7cc4f5;border-radius:2px}
-.track u{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:#fff}
-.said{margin:14px 0 0;font-size:16.5px;line-height:1.5;color:var(--on2)}
-.said q{color:var(--on)}
-.sheet{background:var(--sheet);color:var(--ink);padding:24px 26px 18px;border-radius:4px}
-.sheet p{margin:0 0 14px;max-width:none;font-size:18.5px;line-height:1.78}
-.sheet span{padding:2px 0;border-radius:2px}
+legend{padding:0;margin-bottom:4px}
+.pick{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:0 6px;align-items:center;min-height:44px;padding:4px 0 6px;cursor:pointer}
+.pick input{margin:0;accent-color:var(--link)}
+.pick b{font-weight:normal}
+.pick:has(:checked) b{font-weight:bold}
+.pick .val{white-space:nowrap}
+.track{grid-column:2/4;position:relative;height:8px;background:var(--track);margin-top:4px}
+.track i{position:absolute;top:0;bottom:0;background:var(--bar)}
+.track u{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1px;background:var(--ink)}
+.said{margin:10px 0 0;font-size:14px;line-height:19px}
+.sheet p{margin:0 0 10px;line-height:27px}
+.sheet span{padding:3px 0}
 .b1{background:var(--b1)}.b2{background:var(--b2)}.b3{background:var(--b3)}.b4{background:var(--b4)}
-.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;color:var(--mute);border-top:1px solid var(--rule);padding-top:12px}
-.key span{padding:0 8px;color:var(--ink)}
-.found{font-size:20px;line-height:1.45;margin:22px 0 0;max-width:46em}
-header .note{color:var(--on2);margin:10px 0 0}
-/* steps */
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 44px}
-.two>div>h3:first-child{margin-top:10px}
+.key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;line-height:19px}
+.key span{padding:0 8px}
+.found{margin:10px 0}
+/* the derivation */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px}
 .derive{list-style:none;padding:0;max-width:none;counter-reset:n}
-.derive li{counter-increment:n;display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,.8fr);gap:0 26px;padding:16px 0;border-top:1px solid var(--rule);margin:0}
-.derive li::before{content:counter(n);font-size:26px;line-height:1.1;color:var(--line)}
+.derive li{counter-increment:n;display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,.8fr);gap:0 12px;padding:10px 0;border-top:1px solid var(--line);margin:0}
+.derive li::before{content:counter(n) "."}
 .derive p{margin:0 0 6px}
-.derive .eg{color:var(--mute);font-size:16.5px}
-math{font-size:1.08em}
-.eq{overflow-x:auto;margin:6px 0 16px;padding:2px 0}
-/* test chart */
+math{font-size:1.1em}
+.eq{overflow-x:auto;margin:4px 0 10px;padding:2px 0}
+/* the test */
 .test{max-width:820px}
-.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
-.lane{position:relative;height:58px;border-bottom:1px solid var(--rule)}
-.lane i{position:absolute;height:4px;border-radius:2px;background:var(--line)}
-.lane b{position:absolute;width:14px;height:14px;margin:-5px 0 0 -7px;border-radius:50%;background:var(--line);border:2px solid var(--bg);box-sizing:content-box;transform:translate(-2px,-2px)}
-.lane em{position:absolute;z-index:1;background:var(--bg);padding:0 3px;font-style:normal;font-size:15px;line-height:20px;white-space:nowrap}
-.lane .old i{background:var(--mute);height:2px}
-.lane .old b{background:var(--bg);border:2px solid var(--mute);width:9px;height:9px;margin:-4px 0 0 -4px}
-.lane .old em{color:var(--mute)}
+.row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:center}
+.lane{position:relative;height:54px;border-bottom:1px solid var(--line)}
+.lane i{position:absolute;height:4px;background:var(--link)}
+.lane b{position:absolute;width:12px;height:12px;margin:-5px 0 0 -7px;border-radius:50%;background:var(--link);border:2px solid var(--paper);box-sizing:content-box;transform:translate(-1px,-1px)}
+.lane em{position:absolute;z-index:1;background:var(--paper);padding:0 3px;font-style:normal;font-size:14px;line-height:20px;white-space:nowrap}
+.lane .old i{background:var(--soft);height:2px}
+.lane .old b{background:var(--paper);border:2px solid var(--soft);width:8px;height:8px;margin:-4px 0 0 -4px}
+.lane .old em{color:var(--soft)}
 .pass{position:absolute;top:0;bottom:-1px;width:0;border-left:2px dashed var(--fail)}
-.axis{position:relative;height:26px;font-size:15px;color:var(--mute)}
+.axis{position:relative;height:24px;font-size:14px;line-height:24px}
 .axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-/* curves */
-.groups{border:0;padding:0;font-size:16px;color:var(--ink);gap:6px 24px}
-.groups span{padding:0;white-space:nowrap;display:flex;align-items:center;gap:8px}
-.groups i{width:26px;height:5px;border-radius:2px}
+/* the curves */
+.groups{gap:4px 20px}
+.groups span{padding:0;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.groups i{width:24px;height:4px}
 i.lead{background:var(--lead)}i.author{background:var(--author)}i.headline{background:var(--head)}i.recent{background:var(--recent)}
-.multi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 22px;margin-top:20px}
-.multi h3{font-size:17px;margin:0 0 10px;min-height:2.3em;display:flex;align-items:flex-end}
-.plot .dot{stroke-width:3.2;opacity:.8}.plot .err{stroke-width:2}
-.axes{margin:14px 0 0}figcaption p{max-width:none;margin:0 0 10px}#curves figcaption{margin-top:38px}
-.plot{position:relative;height:190px;margin-left:42px;border-bottom:1px solid var(--mute)}
+.multi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px;margin-top:12px}
+.multi h3{font-size:14px;line-height:18px;margin:0 0 8px;min-height:36px;display:flex;align-items:flex-end}
+.axes{margin:10px 0 0}figcaption p{max-width:none;margin:0 0 8px}#curves figcaption{margin-top:36px;max-width:70em}
+.plot{position:relative;height:190px;margin:0 12px 0 38px;border-bottom:1px solid var(--rule)}
 .plot svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
 .plot path{vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.3}
-.plot .g{stroke:var(--rule);stroke-width:1}
+.plot .g{stroke:var(--line);stroke-width:1}
 .plot .lead{stroke:var(--lead);stroke-width:3}
 .plot .author{stroke:var(--author)}.plot .headline{stroke:var(--head)}.plot .recent{stroke:var(--recent)}
+.plot .dot{stroke-width:3.2;opacity:.8}.plot .err{stroke-width:2}
 #curves.find [data-p]:not(.on){opacity:.15}#curves.find path.on:not(.dot){stroke-width:4;opacity:1}
-.plot em{position:absolute;font-style:normal;font-size:13px;line-height:14px;color:var(--mute)}
-.plot .y{right:100%;margin:-7px 6px 0 0}.plot .x{top:100%;margin-top:5px;transform:translateX(-50%)}
+.plot em{position:absolute;font-style:normal;font-size:12px;line-height:14px;color:var(--soft)}
+.plot .y{right:100%;margin:-7px 6px 0 0}.plot .x{top:100%;margin-top:4px;transform:translateX(-50%)}
 @media(min-width:601px){#out{white-space:pre-wrap}}
-footer{margin-top:72px;border-top:1px solid var(--rule);padding:22px 0 44px}
-@media(max-width:860px){.demo,.two{grid-template-columns:minmax(0,1fr)}.multi{grid-template-columns:repeat(2,minmax(0,1fr))}.derive li{grid-template-columns:30px minmax(0,1fr);gap:0 14px}.derive .eg{grid-column:2}nav{margin-bottom:30px}section{padding-top:50px}}
-@media(max-width:480px){.sheet{padding:18px 16px 14px}.row{grid-template-columns:minmax(0,1fr);gap:0}.row>span{padding-top:10px}.multi .plot{height:120px}.nohead{display:none}}
+footer{padding:16px 20px 28px}
+footer p{margin:0}
+@media(max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){section,.demo{grid-template-columns:minmax(0,1fr)}.name{border-right:0;padding-bottom:0}.demo{margin-top:0}.demo>.sheet{border-left:0;border-top:1px solid var(--rule)}.multi{grid-template-columns:repeat(2,minmax(0,1fr))}.derive li{grid-template-columns:20px minmax(0,1fr)}.derive .eg{grid-column:2}}
+@media(max-width:640px){header{padding:16px 12px 0}main{margin:0 12px}footer{padding:16px 12px 28px}nav a{padding:4px 0}}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr);gap:0}.row>span{padding-top:8px}.multi .plot{height:120px}.nohead{display:none}}
 </style>
+<script>try{const c=localStorage.getItem('qmkit-theme');if(c==='dark'||c==='light')document.documentElement.dataset.theme=c}catch{}</script>
 </head>
 <body>
-<header><div class="in">
-<nav aria-label="Page"><strong>ThoughtGauge</strong><a href="#run">Run it</a><a href="#means">What it means</a><a href="#limits">What it can’t tell</a><a href="#samples">Sample curves</a><a href="https://github.com/TonyXTYan/ThoughtGauge">GitHub</a></nav>
-<h1>How much of an AI’s reply could be predicted from what you typed?</h1>
-<p class="intro">ThoughtGauge reads the log of a Claude Code or Codex session and answers with a range. It measures wording, not ideas. Below, one reply is scored against four prompts.</p>
+<header>
+<h1>ThoughtGauge</h1>
+<p>How much of an AI’s reply could be predicted from what you typed? ThoughtGauge reads the log of a Claude Code or Codex session and answers with a range. It measures wording, not ideas.</p>
+<nav aria-label="Page"><a href="#run">Run it</a><a href="#means">What the number means</a><a href="#limits">What it can’t tell</a><a href="#samples">Sample curves</a><a href="https://github.com/TonyXTYan/ThoughtGauge">Code</a><a href="https://tonyxtyan.github.io/">Tony XT Yan</a></nav>
+</header>
+<main>
+<section id="example"><div class="name"><h2>One reply, four prompts</h2><p>The same reply, scored against each. The shading shows where the credit falls.</p></div>
+<div class="cell">
 <div class="demo">
 <div>
 <fieldset><legend>Pick the prompt</legend>
@@ -126,11 +134,11 @@ footer{margin-top:72px;border-top:1px solid var(--rule);padding:22px 0 44px}
 </div>
 </div>
 <p class="found" id="found" aria-live="polite"><!--found-->The credit falls on words that were typed. The last two sentences, which the prompt never asked for, earn almost nothing.<!--/found--></p>
-<p class="note">The prompts and the reply are made up; no such cavity was measured. Each bar is the range that the tool prints, and the white tick is its best reading. The tool prints the range only: the shading was worked out for this page.</p>
-</div></header>
-<main class="in">
+<p class="note">The prompts and the reply are made up; no such cavity was measured. Each bar is the range that the tool prints, and the upright mark is its best reading. The tool prints the range only: the shading was worked out for this page.</p>
+</div></section>
 
-<section id="run"><h2>Run it</h2>
+<section id="run"><div class="name"><h2>Run it</h2><p>On your own machine, on your own logs.</p></div>
+<div class="cell">
 <div class="two"><div>
 <p>You need Python 3.10 or later, and git. The basic install brings in no other packages. The tool works on your machine and calls no API.</p>
 <pre>git clone https://github.com/TonyXTYan/ThoughtGauge
@@ -166,9 +174,10 @@ thoughtgauge share examples/logs --model Qwen/Qwen3-0.6B-Base --backend torch</p
 <li><strong>Run:</strong> on Linux, the install, the three <code>share</code> commands above and the test suite. On macOS, the test suite only.</li>
 <li><strong>Not run:</strong> anything on Windows, and <code>share</code> with a real language model on any system. The <code>--model</code> path has only been tried with tiny models with random weights, on the <code>torch</code> backend. That shows that the code runs and nothing about its accuracy.</li>
 </ul>
-</section>
+</div></section>
 
-<section id="means"><h2>What the number means</h2>
+<section id="means"><div class="name"><h2>What the number means</h2><p>From how surprised a language model is, to a range.</p></div>
+<div class="cell">
 <p>Take a frozen language model <math><mi>q</mi></math>, the scorer. A text <math><mi>x</mi></math> costs <math><mi>S</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mo>−</mo><msub><mi>log</mi><mn>2</mn></msub><mi>q</mi><mo>(</mo><mi>x</mi><mo>)</mo></math> bits: the more surprising, the costlier. Let <math><mi>p</mi></math> be your prompt and <math><mi>r</mi></math> the reply. Everything is conditioned on the conversation so far, left out here.</p>
 <ol class="derive">
 <li><div><p><strong>Credit.</strong> If your prompt helps to predict the reply, the reply gets cheaper. The saving is the credit.</p><div class="eq"><math display="block"><mi>S</mi><mo>(</mo><mi>r</mi><mo>)</mo><mo>−</mo><mi>S</mi><mo>(</mo><mi>r</mi><mo>|</mo><mi>p</mi><mo>)</mo></math></div></div><p class="eg"><!--eg1-->For the first prompt above, the default gauge gives 3,845 − 2,894 = 951 bits.<!--/eg1--></p></li>
@@ -177,9 +186,10 @@ thoughtgauge share examples/logs --model Qwen/Qwen3-0.6B-Base --backend torch</p
 <li><div><p><strong>High end.</strong> The chain rule caps the credit: a prompt can’t explain more bits than it holds.</p><div class="eq"><math display="block"><mi>S</mi><mo>(</mo><mi>r</mi><mo>)</mo><mo>−</mo><mi>S</mi><mo>(</mo><mi>r</mi><mo>|</mo><mi>p</mi><mo>)</mo><mo>=</mo><mi>S</mi><mo>(</mo><mi>p</mi><mo>)</mo><mo>−</mo><mi>S</mi><mo>(</mo><mi>p</mi><mo>|</mo><mi>r</mi><mo>)</mo><mo>≤</mo><mi>S</mi><mo>(</mo><mi>p</mi><mo>)</mo></math></div><p>So the high end is the bits you typed over the bits of the reply, as if each were new and used. It is then multiplied by a fitted factor, 2 for the default gauge, because a stronger scorer finds the reply cheaper.</p></div><p class="eg"><!--eg4-->2 × 1,656 of 3,582 bits, or 92%.<!--/eg4--></p></li>
 </ol>
 <p>So 18% to 92% reads: <em>according to this scorer, the prompt predicts somewhere between about a fifth and nearly all of the reply’s wording.</em> It is an estimate, and neither end is a bound.</p>
-</section>
+</div></section>
 
-<section id="limits"><h2>It follows wording, not ideas: the test that failed</h2>
+<section id="limits"><div class="name"><h2>What it can’t tell</h2><p>It follows wording, not ideas: the test for ideas failed.</p></div>
+<div class="cell">
 <p>If a score followed ideas, saying the same thing in new words would move it less than changing one fact. So take a real prompt, make both changes, and score the same reply against each. A turn passes when the rewording moves the score less. The pass mark, fixed before scoring, was 65% of the turns for the 27B model.</p>
 <figure class="test">
 <!--test--><div class="row"><span>Qwen3.8 27B</span><div class="lane"><span class="pass" style="left:65%"></span><span class="new"><i style="left:26.0%;width:10.6%;top:17px"></i><b style="left:31.0%;top:19px"></b><em style="left:38.1%;top:9px">31%</em></span><span class="old"><i style="left:62.8%;width:21.5%;top:41px"></i><b style="left:75.0%;top:43px"></b><em style="left:85.7%;top:33px">75%</em></span></div></div>
@@ -198,9 +208,10 @@ thoughtgauge share examples/logs --model Qwen/Qwen3-0.6B-Base --backend torch</p
 <h3>It doesn’t count everything you gave</h3>
 <p>Files, images and pasted text earn nothing. Choosing between two answers counts as the few bits of the word you typed. A detailed wrong instruction scores as well as a right one: see the third prompt at the top.</p>
 </div></div>
-</section>
+</div></section>
 
-<section id="samples"><h2>Sample curves: how much must a model be told to rebuild a paper?</h2>
+<section id="samples"><div class="name"><h2>Sample curves</h2><p>How much must a model be told to rebuild a paper?</p></div>
+<div class="cell">
 <p>A second, experimental measure, <code>rmd</code>, works on finished papers. A paper is boiled down to briefs of 10 to 1,000 words. A model rebuilds the paper from one brief, three times per length, and a judge checks the rebuild against 50 key points. The brief length at which the share missed falls to <math><mi>D</mi></math> is <math><msub><mi>R</mi><mi>M</mi></msub><mo>(</mo><mi>D</mi><mo>)</mo></math>, named after the rate–distortion function.</p>
 <figure id="curves">
 <p class="found"><strong><!--rmdhead-->From a brief of about 940 words, the best of eight open-weight models gets back 91% of a paper’s key points on average, and the worst 49%.<!--/rmdhead--></strong></p>
@@ -218,9 +229,9 @@ thoughtgauge share examples/logs --model Qwen/Qwen3-0.6B-Base --backend torch</p
 <figcaption><p>Each line is one published arXiv paper: the mean of three rebuilds per length, which are the dots. “The author” is the author of ThoughtGauge. Claude wrote the briefs and graded the rebuilds, because no local model passed the check as a judge. Orange bars are 95% intervals from the scatter between rebuilds, cut off at 100%; they leave out the choice of brief and the grading. One paper starts at 100 words, because its shorter briefs were wrong. Point at a line to find the same paper in every panel.</p><p>Dots near zero from 100 words up are kept, and they widen the error bars. Twenty of them are replies that were not a paper: 18 from QwQ 32B and one from R1 Distill Qwen 14B were empty or a short note, and one from Qwen4 35B was an empty web page. One more, from R1 Distill Qwen 14B, was a full paper that matched no key point.</p></figcaption>
 </figure>
 <p><strong>This is not a score of a paper’s quality, nor of what its authors contributed.</strong> On 15 model-written texts with known briefs of about 20 to 500 words, the brief that <math><msub><mi>R</mi><mi>M</mi></msub></math> asks for barely moved with the brief that was really used: the log–log slope is 0.06 (95% interval −0.01 to 0.13), where 1 would mean it tracks the input. Read the curves as how much each model has to be told.</p>
-</section>
+</div></section>
 </main>
-<footer><div class="in"><p>Code, the other measures and the full list of checks: <a href="https://github.com/TonyXTYan/ThoughtGauge">github.com/TonyXTYan/ThoughtGauge</a>. MIT licence. Issues and pull requests are welcome; please never include a real transcript.</p></div></footer>
+<footer><p>Code, the other measures and the full list of checks: <a href="https://github.com/TonyXTYan/ThoughtGauge">github.com/TonyXTYan/ThoughtGauge</a>. MIT licence. Issues and pull requests are welcome; please never include a real transcript.</p></footer>
 <script type="application/json" id="data">{"one":{"original":{"prompt":"Write the methods paragraph for our cavity ringdown. We switch the laser off with an AOM in under 100 ns and record the transmitted light on a fast photodiode. Fit a single exponential after skipping the first 2 microseconds. The mirrors are 25 cm apart and the decay time is 14.2 microseconds, so give the finesse too.","words":[14.2,22.3,21.2,41.6,7.9,-2.8,70.9,5.9,4.8,19.1,13.6,1.0,4.0,11.9,-1.1,13.8,22.6,-0.4,0.6,24.4,23.4,-0.5,30.4,34.8,14.3,-2.6,14.8,-3.9,-0.2,25.1,4.7,0.3,8.0,59.2,12.6,-0.4,-1.3,45.9,-4.3,0.0,-2.0,18.7,0.3,-3.5,-0.0,26.1,17.8,58.2,13.9,-1.5,0.2,-1.1,0.7,-1.4,0.1,-2.8,3.8,2.6,-3.3,2.5,-1.7,-3.5,0.1,0.5,0.3,30.5,69.9,-2.0,0.8,-3.1,-2.9,1.3,-1.7,-1.8,18.4,-0.9,25.5,-1.3,36.5,15.2,8.0,8.5,14.5,16.1,33.7,-0.7,-3.5,-1.3,-0.8,5.4,-2.3,-1.0,-0.2,-2.5,7.8,1.0,25.6,0.4,0.4,-0.5,1.8,-1.5,-2.0,-1.1,-1.0,-0.0,-1.1,-0.0,-1.2,-2.6,-1.7,-0.7,-0.3,-3.3,0.3,-1.4,0.7,0.4,-0.7,-0.8,-0.3,-1.7,-1.5,1.5,-0.8,-2.3,-0.7,0.0,-0.1,0.7,14.8,1.9,0.0,-3.1,-0.4,-0.2,-1.0,-0.2,-2.3,3.0,-4.1,0.8,-0.7,-1.1,0.0,-1.1,-1.4,-2.0,-1.3,1.3,-0.4,-2.3,0.9,-1.9],"found":"The credit falls on words that were typed. The last two sentences, which the prompt never asked for, earn almost nothing."},"reworded":{"prompt":"Please draft how we found the resonator's losses, for the experimental section. An acousto-optic device cuts the incoming beam within 0.1 us, and a quick detector behind the second mirror logs what leaks out. Throw away the opening 2 us, then model what is left as one decaying exponential. Spacing 0.25 m, lifetime 14.2 us; work out the finesse as well.","words":[-1.1,17.7,21.6,13.0,22.4,-0.3,24.0,-0.0,-1.5,-2.4,7.3,20.0,7.1,82.2,15.3,-7.9,-1.0,0.1,9.1,3.0,4.3,-0.3,4.5,5.8,3.6,-2.8,-2.1,-1.5,0.1,21.7,6.1,7.8,0.4,-0.1,-0.4,0.1,-2.6,-4.7,1.8,-0.5,5.0,19.3,-2.5,-4.1,0.1,7.4,6.8,7.3,3.6,0.8,1.1,4.3,-0.7,17.8,0.5,-1.3,0.7,-0.2,23.4,1.6,2.6,-2.5,0.4,-1.8,0.4,2.1,59.9,-2.9,-0.8,-2.6,-0.6,-0.5,-0.8,7.1,16.1,0.1,10.1,1.0,32.3,-4.2,-0.9,0.3,11.5,0.2,-0.5,0.9,-2.2,0.8,-1.2,2.7,-1.1,-0.8,-1.3,-1.9,0.1,-1.0,25.4,-0.4,-0.7,-0.6,-0.8,-0.8,-0.3,-1.3,-0.9,-0.0,-0.6,0.6,-1.2,4.1,-0.8,-0.9,0.0,-1.0,-1.0,-0.8,2.4,-0.1,0.6,0.3,-0.8,1.0,-1.4,-1.0,2.6,-1.8,1.7,-1.2,0.4,-1.9,-1.1,0.6,-0.8,-3.4,-1.4,4.2,0.1,0.2,-1.2,-0.7,-0.4,-1.0,-1.0,-0.4,0.0,-0.9,-0.9,0.1,3.7,-0.2,-0.5,-2.5,-0.3,0.8],"found":"The request is the same and only the words are new. The low end falls from 18% to 6.0%."},"one-fact":{"prompt":"Write the methods paragraph for our cavity ringdown. We switch the laser off with an AOM in under 100 ns and record the transmitted light on a fast photodiode. Fit a single exponential after skipping the first 2 microseconds. The mirrors are 25 cm apart and the decay time is 9.6 microseconds, so give the finesse too.","words":[14.2,22.3,21.2,41.6,7.9,-2.7,70.9,5.9,4.8,19.1,13.6,1.0,4.0,11.9,-1.1,13.9,22.6,-0.4,0.6,24.4,23.4,-0.5,30.4,34.9,14.3,-2.6,14.8,-3.9,-0.2,25.1,4.7,0.3,8.0,59.2,12.6,-0.4,-1.3,45.9,-4.3,0.0,-2.0,18.7,0.3,-3.4,-0.0,26.1,17.8,58.0,13.9,-1.5,0.2,-1.1,0.7,-1.3,0.1,-2.8,3.8,2.6,-3.3,2.5,-1.7,-3.5,0.1,0.5,0.3,30.5,69.9,-2.0,0.8,-3.1,-2.9,1.3,-1.7,-1.8,18.4,-0.9,25.5,-1.3,0.0,13.2,8.0,8.5,14.7,16.1,33.7,-0.7,-3.5,-1.3,-0.8,5.4,-2.1,-0.9,2.4,-2.4,7.8,1.0,25.6,0.4,0.5,-0.5,1.7,-1.5,-2.0,-1.1,-0.9,-0.0,-0.7,0.0,-2.5,-2.1,-1.7,-0.6,-0.3,-3.3,0.3,-1.5,0.9,0.4,-0.7,-0.8,-0.3,-1.7,1.9,0.5,-0.8,-2.3,-0.7,0.0,-0.1,0.7,14.8,1.9,0.0,-3.1,-0.4,-0.2,-1.0,-0.2,-2.3,3.0,-4.1,0.8,-0.7,-1.1,0.0,-1.1,-1.4,-2.0,-1.3,1.3,-0.4,-2.3,0.9,-1.9],"found":"The prompt now says 9.6 microseconds, and the reply still says 14.2. The low end barely moves: 18% to 17%."},"short":{"prompt":"Write the methods paragraph for our cavity ringdown.","words":[8.9,24.5,15.3,44.6,2.3,-0.1,72.0,-2.7,1.4,-1.3,4.7,-4.2,-0.8,5.2,2.7,-1.7,-0.9,-0.0,0.5,0.4,3.2,-0.1,-1.2,-1.4,-1.0,-0.7,5.3,-0.7,0.1,-0.7,-0.2,-0.5,-0.1,5.3,-0.9,-0.0,-0.3,1.5,0.1,-0.1,1.3,-0.0,-1.4,-0.2,0.0,0.2,-0.5,0.9,1.5,0.0,-0.6,-0.8,1.1,0.3,1.4,-1.8,-0.2,0.0,0.2,0.0,-0.6,0.1,-0.0,-0.2,-0.0,-0.5,-1.1,0.4,-0.1,-0.1,0.4,-0.3,-0.1,-0.1,-0.9,-0.1,0.4,-0.4,0.6,-0.5,-0.5,-0.2,-0.0,-0.1,6.3,-0.0,-0.1,-0.5,0.0,-0.2,-0.3,-0.3,-0.4,-0.6,-0.1,-0.1,-0.4,-0.1,-0.1,-0.1,0.3,0.0,-0.3,-0.3,-0.2,-0.0,0.0,-0.2,-0.3,-0.5,-0.5,0.0,-0.1,-0.3,-0.3,-0.2,-0.3,-0.1,-0.0,-0.0,-0.2,-0.1,-0.2,0.2,-0.0,-0.6,-0.1,-0.0,-0.5,-0.2,0.1,-0.4,-0.2,0.3,0.8,0.2,-0.6,-0.0,-0.7,0.1,-0.4,-0.1,-0.2,-0.2,0.0,-0.1,-0.4,-0.0,-0.4,0.5,-0.1,-0.4,-0.0,-0.3],"found":"Eight words can’t predict much, so the range stops at 20%."}}}</script>
 <script>{
 const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
