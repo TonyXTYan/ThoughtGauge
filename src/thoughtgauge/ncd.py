@@ -10,6 +10,9 @@ Per turn (fields as in the Dec 2026 audit):
 
 Values near 1 mean the compressor finds nothing shared. Short prompts against long replies
 always sit near 1, so read ncd_gain and compare across turns, not the raw value.
+Incremental compressed sizes can be zero or negative due to compression-size
+quantisation; when the maximum individual cost is nonpositive, NCD is undefined
+and emitted as None (JSON null), rather than an invented distance or a batch error.
 This module is a clean re-implementation: the audit's own NCD script was not kept, and
 its exact concatenation order may have differed.
 """
@@ -23,8 +26,11 @@ def ncd(x, y, bg_path=None):
     if not x.strip() or not y.strip():
         return None
     cx, cy = cond_bits(x, bg_path), cond_bits(y, bg_path)
+    denominator = max(cx, cy)
+    if denominator <= 0:
+        return None
     cxy = min(cond_bits(x + "\n\n" + y, bg_path), cond_bits(y + "\n\n" + x, bg_path))
-    return (cxy - min(cx, cy)) / max(cx, cy)
+    return (cxy - min(cx, cy)) / denominator
 
 
 def score_turn(r, bg_path=None):
