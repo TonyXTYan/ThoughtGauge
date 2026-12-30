@@ -64,6 +64,29 @@ class TestPMIResume(unittest.TestCase):
             self.run_cli()
         self.assertEqual(self.out.read_bytes(), initial)
 
+    def test_mismatch_rejected_before_model_load(self):
+        self.run_cli("--limit", "1")
+        initial = self.out.read_bytes()
+        with patch.object(pmi, "TorchLM") as torch, patch.object(pmi, "MlxLM") as mlx, \
+                contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            pmi.main(["--model", "model-B", "--data", str(self.data), "--out", str(self.out)])
+        torch.assert_not_called()
+        mlx.assert_not_called()
+        self.assertEqual(self.out.read_bytes(), initial)
+
+    def test_complete_last_row_without_newline_can_resume(self):
+        self.run_cli("--limit", "1")
+        self.out.write_bytes(self.out.read_bytes().rstrip(b"\n"))
+        self.run_cli()
+        self.assertEqual([r["id"] for r in self.contents()[1:]], [1, 2])
+
+    def test_mlx_store_change_is_rejected(self):
+        self.run_cli("--backend", "mlx", "--store", "/synthetic/store-a", "--limit", "1")
+        initial = self.out.read_bytes()
+        with self.assertRaises(SystemExit):
+            self.run_cli("--backend", "mlx", "--store", "/synthetic/store-b")
+        self.assertEqual(self.out.read_bytes(), initial)
+
     def test_legacy_or_modified_meta_is_rejected(self):
         self.run_cli("--limit", "1")
         rows = self.contents()
