@@ -20,9 +20,15 @@ class TestSite(unittest.TestCase):
         self.assertEqual(make_site.build(page), page, "run python tools/make_site.py")
 
     def test_readme_tables_match(self):
-        readme, one = read("README.md"), make_site.one_reply()["prompts"]
-        for p in one.values():
-            self.assertIn(f"| {len(p['prompt'].split())} | {p['low']} | {p['high']} |", readme)
+        readme, data = read("README.md"), make_site.one_reply()
+        one, made, off = data["prompts"], len(data["reply"].split()), make_site.elsewhere()
+        rows = [(p["prompt"], p["reading"], p["low"], p["high"]) for p in (one["original"], one["reworded"])]
+        rows.append((make_site.ELSEWHERE, *(make_site.share.pct(off[k]) for k in ("reading", "low", "high"))))
+        for prompt, reading, low, high in rows:
+            n = len(prompt.split())
+            self.assertIn(f"| {n} | {100 * n / made:.0f}% | {reading} | {low} to {high} |", readme)
+        self.assertIn(f"reply of {made} words", readme)
+        self.assertRegex(readme, rf"decay\s+time still reads {one['one-fact']['reading']}, against {one['original']['reading']}")
         self.assertIn("{:,} - {:,} = 951 bits".format(one["original"]["none"], one["original"]["own"]), readme)
         self.assertIn("{:,} - {:,} = 688 bits".format(one["original"]["control"], one["original"]["own"]), readme)
 

@@ -1,7 +1,7 @@
 # Measures
 
 What each command computes, how to run it, how it fails and what was checked. Start with the
-[README](README.md): it covers `share`, which most people want.
+[README](README.md): it covers `rmd` and `share`.
 
 ## All measures
 

@@ -11,7 +11,6 @@ import contextlib
 import glob
 import html
 import io
-import json
 import math
 import os
 import re
@@ -25,7 +24,6 @@ from thoughtgauge.ngram import K  # noqa: E402
 from thoughtgauge.transcripts import read_any  # noqa: E402
 
 PAGE = os.path.join(ROOT, "docs", "index.html")
-BLOCK = re.compile(r'(<script type="application/json" id="data">)(.*?)(</script>)', re.S)
 
 
 def surprisal(prompt, reply):
@@ -40,6 +38,19 @@ def surprisal(prompt, reply):
         m.update(hist, x)
         hist = (hist + x)[-K:]
     return out
+
+
+ELSEWHERE = ("Plan a week of dinners for two adults and a toddler. Nobody eats mushrooms, and one of us is away on Wednesday night. "
+             "Use the slow cooker at least twice, keep the shopping under ninety dollars, and give me one list for the market and "
+             "another for the supermarket. Leave Friday free, because we usually order pizza then.")
+
+
+def elsewhere():
+    """What `share` gives the same reply after a prompt about something else."""
+    ((_, ((turn,), chars)),) = share.session_turns(
+        read_any([os.path.join(ROOT, "examples", "one_reply", "1_original.jsonl")], files=False)).items()
+    turn = dict(turn, human=ELSEWHERE)
+    return share.share(share.combine([turn], [share.NgramGauge()(turn)], chars), share.NgramGauge.stretch)
 
 
 def one_reply():
@@ -61,13 +72,7 @@ def one_reply():
 
 
 # ---------------------------------------------------------------- pieces of the page
-NAMES = {"original": "As typed", "reworded": "Same request, new words", "one-fact": "One fact changed", "short": "Eight words"}
-FOUND = {
-    "original": "The credit falls on words that were typed. The last two sentences, which the prompt never asked for, earn almost nothing.",
-    "reworded": "The request is the same and only the words are new. The low end falls from {original} to {reworded}.",
-    "one-fact": "The prompt now says 9.6 microseconds, and the reply still says 14.2. The low end barely moves: {original} to {one-fact}.",
-    "short": "Eight words can’t predict much, so the range stops at {short_high}.",
-}
+PAIR = {"original": "Prompt 1", "reworded": "Prompt 2: the same request in new words"}
 # the rewording test: turns recognised, turns scored (counts from the README's table; the prompts are private)
 TEST = [("Qwen3.8 27B", (90, 290), (45, 60)), ("Qwen3 32B", (95, 290), None), ("SmolLM2 1.7B", (88, 290), (28, 60)),
         ("Qwen3 0.6B base", (73, 290), (31, 60)), ("Character model", None, (14, 60))]
@@ -91,22 +96,37 @@ def printed(folder):
 
 
 def pieces():
-    """{name: HTML}, one for each <!--name-->...<!--/name--> in the page, and the data its script reads."""
+    """{name: HTML}, one for each <!--name-->...<!--/name--> in the page that this script fills."""
     one, e, out = one_reply(), html.escape, {}
     P = one["prompts"]
-    ends = {k: v["low"] for k, v in P.items()} | {"short_high": P["short"]["high"]}
-    first = P["original"]
-    out["picks"] = "".join(
-        f'<label class="pick"><input type="radio" name="prompt" value="{k}"{" checked" if k == "original" else ""}>'
-        f'<b>{NAMES[k]}</b><span class="val">{v["low"]} to {v["high"]}</span><span class="track">'
-        f'<i style="left:{v["low"]};right:{100 - float(v["high"][:-1]):g}%"></i><u style="left:{v["reading"]}"></u></span></label>\n'
-        for k, v in P.items())
-    out["said"] = f"<q>{e(first['prompt'])}</q>"
-    out["reply"] = " ".join(f'<span class="{step(b)}">{e(w)}</span>' for w, b in zip(one["reply"].split(), first["words"]))
-    out["found"] = FOUND["original"]
+    first, second = P["original"], P["reworded"]
+    out["pair"] = '<div class="pair">' + "".join(
+        f'<div><h3>{PAIR[k]}</h3><p><q>{e(P[k]["prompt"])}</q></p>'
+        f'<div><p class="big">{P[k]["reading"]} <small>of the reply’s wording predicted</small></p>'
+        f'<div class="track"><i style="left:0;width:{P[k]["reading"]}"></i></div></div>'
+        '<div class="reply">' + " ".join(f'<span class="{step(b)}">{e(w)}</span>' if step(b) else e(w)
+                                         for w, b in zip(one["reply"].split(), P[k]["words"])) + "</div></div>"
+        for k in PAIR) + ('</div>\n<div class="key">Bits the prompt saves on each word: <span class="b1">3 to 10</span>'
+                          '<span class="b2">10 to 20</span><span class="b3">20 to 35</span><span class="b4">over 35</span></div>')
+    n = {k: len(P[k]["prompt"].split()) for k in PAIR}
+    made, off = len(one["reply"].split()), elsewhere()
+    out["ratio"] = (
+        f"The reply has {made} words. Prompt 1 has {n['original']} and prompt 2 has {n['reworded']}, so typed over produced gives "
+        f"{100 * n['original'] / made:.0f}% and {100 * n['reworded'] / made:.0f}%: a little more for prompt 2. The gauge goes the other way, "
+        f"from {first['reading']} down to {second['reading']}, because it counts only what your words tell it about the reply’s words. A long prompt "
+        f"about something else earns next to nothing: one of {len(ELSEWHERE.split())} words about a week of dinners reads {share.pct(off['reading'])}. The fall from prompt 1 to prompt 2 also shows the gauge’s weakness: both prompts ask for the same thing, "
+        "and it noticed only the wording.")
+    out["range"] = (
+        f"The percentages above are best readings. <code>share</code> prints a range around them: {first['low']} to {first['high']} for prompt 1 and "
+        f"{second['low']} to {second['high']} for prompt 2. The low end takes off what a made-up prompt could have earned by luck. The high end "
+        f"supposes that every bit you typed was new and got used, so even the prompt about dinners has a high end of {share.pct(off['high'])}. The truth can still lie outside, because both ends come from one scorer, so read "
+        "the range as an estimate and not as a bound.")
+    wrong = P["one-fact"]
+    out["wrong"] = (f"A wrong instruction can score as well as a right one: prompt 1 with a wrong decay time still reads {wrong['reading']}, "
+                    f"against {first['reading']}.")
     out["out"] = e(printed("logs"))
     n = {k: f"{v:,}" for k, v in first.items() if isinstance(v, int)}
-    out["eg1"] = f"For the first prompt above, the default gauge gives {n['none']} − {n['own']} = {first['none'] - first['own']:,} bits."
+    out["eg1"] = f"For prompt 1, the default gauge gives {n['none']} − {n['own']} = {first['none'] - first['own']:,} bits."
     out["eg2"] = f"{n['control']} − {n['own']} = {first['control'] - first['own']:,} bits. That is lower, so it is the credit."
     out["eg3"] = (f"Best reading: {first['control'] - first['own']:,} of {n['control']} bits, or {first['reading']}. "
                   f"With the luck taken off: {first['low']}.")
@@ -123,17 +143,14 @@ def pieces():
         for m, big, small in TEST) + (
         '<div class="row"><span class="nohead"></span><div class="axis"><span style="left:0;transform:none">0%</span><span style="left:25%">25%</span>'
         f'<span style="left:{PASS}%">pass mark {PASS}%</span><span style="left:100%;transform:translateX(-100%)">100%</span></div></div>')
-
-    data = dict(one={k: dict(prompt=v["prompt"], words=v["words"], found=FOUND[k].format(**ends)) for k, v in P.items()})
-    return out, json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    return out
 
 
 def build(page):
-    out, data = pieces()
-    for k, v in out.items():
+    for k, v in pieces().items():
         page, n = re.subn(f"(<!--{k}-->).*?(<!--/{k}-->)", lambda m: m[1] + v + m[2], page, flags=re.S)
         assert n == 1, k
-    return BLOCK.sub(lambda m: m[1] + data + m[3], page)
+    return page
 
 
 def main(argv=None):

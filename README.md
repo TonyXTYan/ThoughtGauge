@@ -1,11 +1,55 @@
 # ThoughtGauge
 
-How much of the wording in an AI's replies could be predicted from what you typed?
+How much must a language model be told before it can rebuild a paper?
 
-ThoughtGauge reads the log of a Claude Code or Codex session and answers with a range. It measures wording,
-not ideas, and the range is an estimate, not a bound. It runs on your machine and calls no API.
+ThoughtGauge measures that as a curve, R_M(D), with the experimental `rmd` command. A second command, `share`, reads
+your chat logs and estimates how much of the AI's wording your prompts predict. Neither measures ideas.
 
-The [project page](https://tonyxtyan.github.io/ThoughtGauge/) shows one reply scored against four prompts.
+The [project page](https://tonyxtyan.github.io/ThoughtGauge/) shows both, with pictures.
+
+## How much a model must be told to rebuild a paper
+
+Give a model a short brief of a paper and ask it to write the whole paper. Then check which of the paper's 50 key points
+came back. A longer brief brings back more. The measure is how long the brief has to be.
+
+![Eight panels, one per model: the share of key points recovered rises with the length of the brief](docs/rmd_curves.svg)
+
+**Reading one curve.** The orange line in the first panel is one paper, the author's first as lead, rebuilt by Qwen4 35B.
+A brief of 93 words brings back 33% of the key points, and one of 483 words 84%. To get 60% back, so to lose no more
+than 40%, this model needs about 280 words. That is R_M(0.4) for this paper and this model.
+
+**Before you read anything into it:**
+
+- **It doesn't count what the authors contributed.** On 15 model-written texts whose briefs were known, of about 20 to 500
+  words, the length that R_M(0.4) asks for barely moved with the length really used: the log-log slope is 0.06 (95%
+  interval -0.01 to 0.13), where 1 would mean it tracks the input. It isn't a score of quality either.
+- **Claude wrote the briefs and graded the rebuilds.** No local model passed the check as a judge.
+- **Compare brief lengths only within one panel.** The length belongs to the model as much as to the paper: a model that
+  knows more, or has seen the paper, needs telling less.
+
+Each line is one published arXiv paper: the mean of three rebuilds per length, which are the dots. "The author" is the
+author of ThoughtGauge. Orange bars are 95% intervals from the scatter between rebuilds, cut off at 100%; they leave out
+the choice of brief and the grading. One paper starts at 100 words, because its shorter briefs were wrong.
+
+Dots near zero from 100 words up are kept, and they widen the error bars. Twenty of them are replies that were not a
+paper: 18 from QwQ 32B and one from R1 Distill Qwen 14B were empty or a short note, and one from Qwen4 35B was an empty
+web page. One more, from R1 Distill Qwen 14B, was a full paper that matched no key point.
+
+### What R_M(D) means
+
+In rate-distortion theory, R(D) is the least you must send for a receiver to rebuild a message with at most a loss D. Here
+the message is a paper, what you send is a brief, and the receiver is a language model M that already knows some physics.
+
+1. **Key points.** List 50 things that the paper says, each with a weight w of 1 to 3, and freeze the list.
+2. **Briefs.** Write briefs of about 10, 20, 50, 100, 200, 500 and 1,000 words, and one that is only the title.
+3. **Rebuild.** M writes the paper from one brief and what it already knows, three times per brief.
+4. **Grade.** A judge who isn't told which brief was used gives each key point a score s of 0, 0.5 or 1. The loss is
+   d(k) = 1 - sum(w s) / sum(w), averaged over the three rebuilds from k words.
+5. **Read off.** R_M(D) = min {k : d(k) <= D}, interpolated in log k between two brief lengths.
+
+Rate-distortion theory takes the best of all possible briefs. This takes the ones that were written, so a better brief
+could be shorter. A low R_M(D) says that the paper is easy for this model to fill in, which can mean familiar, short on
+detail or well summarised. It doesn't say which.
 
 ## Run it
 
@@ -17,13 +61,52 @@ cd ThoughtGauge
 python3 -m venv .venv
 source .venv/bin/activate
 pip install .
+```
 
+### Rebuild a paper: `rmd`, experimental
+
+```
+# check that it works: random answers instead of a model, so the numbers mean nothing
+thoughtgauge rmd run examples/sample_paper.md --out runs/try --decoder mock --judge mock
+
+# a real paper: an arXiv number, or a .pdf, .tex, .md or .txt file
+thoughtgauge rmd run 2612.03009 --out runs/first \
+    --decoder lmstudio:YOUR_MODEL --author anthropic:CLAUDE_MODEL --judge anthropic:CLAUDE_MODEL
+```
+
+It gives a model three jobs:
+
+- **The decoder** rebuilds the paper. This is the model you are measuring. `lmstudio:` is LM Studio's server on your
+  machine, started with 32k of context, and `openai:MODEL@URL` is any server with an OpenAI-style API, such as Ollama.
+- **The author** writes the key points and the briefs. Unless you name one, the decoder does it.
+- **The judge** grades, and it decides whether the curve means anything. The default, Qwen3 14B, marks almost everything as
+  present, so don't trust a curve made with it. `anthropic:` needs an API key in `ANTHROPIC_API_KEY`, costs money and
+  sends the paper there.
+
+One paper takes 56 model calls: the key points, 7 briefs, 24 rebuilds and 24 grades. A judge on the Anthropic API grades
+six at a time, which makes 36. Every answer is saved, so a stopped run picks up where it was. PDFs also need
+`pip install ".[pdf]"`, and the plot `".[plot]"`.
+
+To use a local judge, check it first: let it grade a run that a judge you trust has graded.
+
+```
+thoughtgauge rmd validate runs/first/papers/arxiv_2612.03009 --judge lmstudio:YOUR_JUDGE
+```
+
+The mark set for the judges here was a kappa of 0.8. In December 2026 Qwen3.8 27B, Qwen4 35B and Gemma 4 31B all fell
+short: [the figures](MEASURES.md#the-measures).
+
+### Score your chat logs: `share`
+
+It works on your machine and calls no API.
+
+```
 thoughtgauge share examples/logs       # two made-up sessions
 thoughtgauge share                     # your newest Claude Code or Codex session
 thoughtgauge share path/to/log.jsonl   # one session, or a folder of them
 ```
 
-The first `share` prints:
+The first of those prints this. The range is wide because the sessions are tiny and the default gauge compares spelling:
 
 ```
 session    turns  typed words       low     high
@@ -39,15 +122,13 @@ Estimated share of the wording in the replies that your words predict: 9.2% to 9
   A local language model usually reads higher and narrows the range, but follows wording too: --model NAME
 ```
 
-The range is this wide because the sessions are tiny and the default gauge compares spelling.
-
 - `--files` also counts text that the agent wrote to files.
 - `--json` prints one line of numbers per session, so `thoughtgauge share --json >> my_share.jsonl` keeps a
   record. Keep one: the estimate needs your prompts, and the finished text alone does not give them back.
 - A log holds your prompts. Keep logs and score files out of public repositories.
 
-**With a language model as the gauge.** A local model usually reads higher and narrows the range, but it
-follows wording too. It needs an extra, and the first `torch` run downloads the model:
+A local language model usually reads higher than the default gauge and narrows the range, but it follows wording too. It
+needs an extra, and the first `torch` run downloads the model:
 
 ```
 pip install ".[torch]"
@@ -57,16 +138,35 @@ pip install ".[mlx]"                   # Apple silicon, with a model LM Studio h
 thoughtgauge share examples/logs --model qwen38-27b
 ```
 
-**What has been run (Dec 2026).** On Linux: the install, the three `share` commands and the test suite. On macOS:
-the test suite only. Not run: anything on Windows, and `share` with a real language model, on any system. Its
-`--model` path has only been tried with tiny models with random weights, on the `torch` backend. That shows that
-the code runs and nothing about its accuracy.
+### What has been run (Dec 2026)
 
-## What the number means
+- **The curves:** eight local models rebuilt the papers in LM Studio on a Mac, with the same frozen prompts as `rmd`.
+  Claude's briefs and grades came in as job files (the `queue` backend).
+- **On Linux:** the install, `rmd` with random answers, the three `share` commands and the test suite. On macOS: the
+  test suite only.
+- **Not run:** anything on Windows, `rmd` against the real Anthropic API, and `share` with a real language model, on any
+  system. Its `--model` path has only been tried with tiny models with random weights, on the `torch` backend. That
+  shows that the code runs and nothing about its accuracy.
 
-Take a frozen language model q, the scorer. A text x costs S(x) = -log2 q(x) bits: the more surprising, the
-costlier. Let p be your prompt and r the reply, all given the conversation so far. The numbers on the right
-are for the first prompt in the [sample below](#one-reply-four-prompts).
+## What the chat log number means
+
+For each reply, `share` asks how much easier its wording is to predict once you have seen the prompt. Here is one made-up
+reply of 154 words. It never changes. Only the prompt that it's scored against does:
+
+| prompt | words | typed / produced | best reading | range |
+|---|---|---|---|---|
+| "Write the methods paragraph for our cavity ringdown. We switch the laser off with an AOM ..." | 57 | 37% | 19% | 18% to 92% |
+| the same request in new words | 61 | 40% | 7.2% | 6.0% to 100% |
+| 58 words about a week of dinners | 58 | 38% | 0.1% | 0% to 90% |
+
+**It isn't words in over words out.** The three prompts are about equally long, so that ratio hardly moves. The reading
+does, because it counts only what your words tell the gauge about the reply's words. The fall from 19% to 7.2% is also the
+gauge's weakness: both prompts ask for the same thing, and it noticed only the wording. The first two rows are in
+`examples/one_reply`.
+
+**How it's worked out.** Take a frozen language model q, the scorer. A text x costs S(x) = -log2 q(x) bits: the more
+surprising, the costlier. Let p be your prompt and r the reply, all given the conversation so far. The numbers on the
+right are for the first prompt.
 
 | step | | example |
 |---|---|---|
@@ -75,10 +175,10 @@ are for the first prompt in the [sample below](#one-reply-four-prompts).
 | **Low end.** Take off 1.645 standard deviations of the made-up prompts' luck, and divide by the bits of the reply. | (credit - luck) / S(r given p~) | 18% (19% before the luck) |
 | **High end.** By the chain rule a prompt can't earn more bits than it holds. Pretend every bit was new and used, and multiply by a fitted factor f, which is 2 for the default gauge. | f S(p) / S(r given p~) | 2 x 1,656 / 3,582 = 92% |
 
-So 18% to 92% reads: according to this scorer, the prompt predicts somewhere between about a fifth and nearly
-all of the wording. **Neither end is a bound**: [why, and what was checked](MEASURES.md#what-the-range-means).
+**Neither end is a bound.** Both come from one scorer, and even the prompt about dinners has a high end of 90%:
+[why, and what was checked](MEASURES.md#what-the-range-means).
 
-## What it can't tell you
+### What it can't tell you
 
 - **Whose ideas they are.** The score follows wording. That was tested, and [it failed](#the-rewording-test-failed).
 - **What your words caused.** The model might have written the same thing without you. The test suite has a case
@@ -86,48 +186,8 @@ all of the wording. **Neither end is a bound**: [why, and what was checked](MEAS
   rerun the conversation without your words, on the model that wrote it.
 - **What you gave without typing it.** Files, images and pasted text earn nothing, and choosing between two
   answers counts as the few bits of the word you typed.
-- **Whether you were right.** A detailed wrong instruction scores as well as a right one.
-
-**Why it is still called ThoughtGauge.** The question behind it is how much of the *thought* in a text
-is yours: the input that the model could not have supplied on its own. Nothing here measures that. Wording is
-what it can measure, and wording is a poor stand-in.
-
-## Sample results
-
-### One reply, four prompts
-
-One made-up reply about a cavity ringdown (860 characters), scored with the default gauge against four made-up
-prompts. Run it with `thoughtgauge share examples/one_reply`:
-
-| prompt | words | low | high |
-|---|---|---|---|
-| as typed | 57 | 18% | 92% |
-| the same request in new words | 61 | 6.0% | 100% |
-| as typed, but with a wrong decay time | 57 | 17% | 93% |
-| "Write the methods paragraph for our cavity ringdown." | 8 | 1.1% | 20% |
-
-New words cost two thirds of the low end, and a wrong fact costs almost nothing. This is one example, made to
-show the mechanism; the [rewording test](#the-rewording-test-failed) is the evidence.
-
-### How much a model must be told to rebuild a paper
-
-Experimental, like the `rmd` command that makes it, and neither a score of a paper's quality nor a measure of
-what its authors contributed. A model rebuilds a paper from a brief of a given length, and a judge counts how
-many of 50 key points came back.
-
-![Eight panels, one per model: the share of key points recovered rises with the length of the brief](docs/rmd_curves.svg)
-
-Each line is one published arXiv paper: the mean of three rebuilds per length, which are the dots. "The
-author" is the author of ThoughtGauge. Claude wrote the briefs and graded the rebuilds, because no local model
-passed the check as a judge. Orange bars are 95% intervals from the scatter between rebuilds, cut off at 100%;
-they leave out the choice of brief and the grading. One paper starts at 100 words, because its shorter briefs
-were wrong.
-
-Dots near zero from 100 words up are kept, and they widen the error bars. Twenty of them are replies that were
-not a paper: 18 from QwQ 32B and one from R1 Distill Qwen 14B were empty or a short note, and one from Qwen4
-35B was an empty web page. One more, from R1 Distill Qwen 14B, was a full paper that matched no key point.
-
-[MEASURES.md](MEASURES.md#the-measures) says what such a curve does and doesn't show.
+- **Whether you were right.** A wrong instruction can score as well as a right one. The first prompt with a wrong decay
+  time still reads 18%, against 19%.
 
 ## The rewording test, failed
 
@@ -165,6 +225,12 @@ What this test can't tell you:
 - **What happens when the model rewords your idea.** Only prompts were changed, never replies.
 - **Other people.** All the prompts came from one person's sessions with AI agents. They are private, so this
   repository holds the counts and not the data.
+
+## Why it is still called ThoughtGauge
+
+The question behind it is how much of the *thought* in a text is yours: the input that the model could not have supplied
+on its own. Nothing here measures that. `rmd` measures what a model has to be told, and `share` measures wording. Both are
+poor stand-ins.
 
 ## More
 
