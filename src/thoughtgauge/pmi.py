@@ -23,7 +23,11 @@ Backends
                   (default ~/.lmstudio/models, where LM Studio keeps its downloads) or a path.
   --backend torch (any machine) --model is a Hugging Face id or a local folder.
 Text goes through in chunks with a key-value cache; only per-token numbers are kept.
-The meta line records model, dtype, backend and this file's hash. Run two or more models:
+The meta line records model, dtype, backend, context limit, script hash and input
+content hash. Resume only a matching run; older outputs without the input hash or
+any incompatible settings need a new output file. --limit may change to continue
+a partial run. A matching model identifier is not a hash of its weights.
+Run two or more models:
 the level of the numbers moves several-fold between model sizes; the ranking of turns
 moves much less.
 """
@@ -183,21 +187,48 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--store", help="model folder root for --backend mlx (default ~/.lmstudio/models)")
     a = ap.parse_args(argv)
-    lm = MlxLM(a.model, a.dtype, a.store) if a.backend == "mlx" else TorchLM(a.model, a.dtype)
+    with open(a.data, "rb") as source:
+        input_bytes = source.read()
+    with open(__file__, "rb") as source:
+        script_hash = hashlib.sha256(source.read()).hexdigest()[:16]
     meta = {"model": a.model, "backend": a.backend, "dtype": a.dtype, "max_ctx": a.max_ctx,
-            "script_sha256": hashlib.sha256(open(__file__, "rb").read()).hexdigest()[:16]}
-    rows = [json.loads(l) for l in open(a.data)]
-    if a.limit:
-        rows = rows[: a.limit]
+            "script_sha256": script_hash, "input_sha256": hashlib.sha256(input_bytes).hexdigest()}
+    if a.backend == "mlx":
+        store = os.path.abspath(os.path.expanduser(a.store or STORE))
+        meta["store_sha256"] = hashlib.sha256(os.fsencode(store)).hexdigest()
+    all_rows = [json.loads(line) for line in input_bytes.splitlines()]
+    input_ids = {r["id"] for r in all_rows}
+    rows = all_rows[:a.limit] if a.limit else all_rows
+
+    # Verify provenance before loading the model or opening the output for append.
     done = set()
-    if os.path.exists(a.out):  # resume an interrupted run
-        for l in open(a.out):
-            d = json.loads(l)
-            if "id" in d:
-                done.add(d["id"])
+    has_meta = False
+    separator = False
+    if os.path.exists(a.out):
+        with open(a.out) as existing:
+            for index, line in enumerate(existing):
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    ap.error("output contains invalid JSON; use a new --out file")
+                if index == 0:
+                    if not isinstance(d, dict) or d.get("meta") != meta:
+                        ap.error("output metadata does not match this run (model, settings, script or input); "
+                                 "use a new --out file")
+                    has_meta = True
+                else:
+                    if not isinstance(d, dict) or "id" not in d or "meta" in d:
+                        ap.error("output contains an invalid score row; use a new --out file")
+                    if d["id"] not in input_ids or d["id"] in done:
+                        ap.error("output contains an unknown or duplicate score id; use a new --out file")
+                    done.add(d["id"])
+                separator = not line.endswith("\n")
+    lm = MlxLM(a.model, a.dtype, a.store) if a.backend == "mlx" else TorchLM(a.model, a.dtype)
     with open(a.out, "a") as f:
-        if not done:
+        if not has_meta:
             f.write(json.dumps({"meta": meta}) + "\n")
+        elif separator and any(r["id"] not in done for r in rows):
+            f.write("\n")
         for k, r in enumerate(rows):
             if r["id"] in done:
                 continue
