@@ -1,11 +1,11 @@
 name: tests
-# Started by hand only while the repository is private, to save Actions minutes.
-# When it goes public, restore the automatic runs:
-#   push:
-#     branches: [main]
-#   pull_request:
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
