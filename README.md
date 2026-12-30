@@ -182,7 +182,10 @@ What it does not cover:
 - **Quality.** It counts information, so a detailed wrong instruction scores as well as a right one.
 
 **NCD.** (C(xy) - min(C(x), C(y))) / max(C(x), C(y)) with lzma after the background;
-`ncd_gain` = NCD to the control prompt minus NCD to yours.
+`ncd_gain` = NCD to the control prompt minus NCD to yours. If the maximum individual
+conditional compression cost is zero or negative (possible because encoded sizes are quantised),
+the distance is undefined and written as JSON `null`. The batch continues; `ncd_gain` is `null`
+if either required distance is undefined.
 
 **R_M(D), experimental.** This is how much model M must be told to rebuild a text. It is not the
 author's contribution. In 15 model-written texts with known briefs of about 20 to 500 words,
