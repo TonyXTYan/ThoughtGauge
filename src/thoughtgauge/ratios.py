@@ -15,8 +15,8 @@ Both sides are also given as prose-equivalent tokens: lzma bits after a fixed ba
 divided by the bits per token of ordinary prose (see text.prose_tokens). That discounts
 repetition and boilerplate on either side.
 
-The ratio output/input is a crude upper bound on leverage, not a measure of thought: one
-typed sentence that carries the key idea counts the same as one that says 'make it blue'.
+The ratio output/input counts tokens. It does not measure ideas or thought: one typed
+sentence that carries the key idea counts the same as one that says 'make it blue'.
 """
 import collections
 import glob

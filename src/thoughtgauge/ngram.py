@@ -10,7 +10,7 @@ Fields per turn (bits), same names as pmi.py:
   S_cp = S(r | c, p)  S_c = S(r | c)  S_cq = S(r | c, p~)  S_p = S(p | c)
   pmi = S_c - S_cp    pmi_net = S_cq - S_cp    KL_c, KL_q over the first KLN reply characters
 A character model sees spelling and phrasing, not meaning, so its PMI mostly counts shared
-words. Use it as a floor and a sanity check on the neural numbers. Needs numpy.
+words. Use it as a quick first look beside the neural numbers. Needs numpy.
 """
 import collections
 import json

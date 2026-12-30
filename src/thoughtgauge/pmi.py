@@ -11,11 +11,12 @@ a frozen causal LM q gives, in bits:
   KL_q  = the same against the control prompt
 and derived
   pmi      = S_c - S_cp      pointwise conditional mutual information i(r ; p | c)
-  pmi_net  = S_cq - S_cp     what *your* words did beyond any user turn
+  pmi_net  = S_cq - S_cp     what *your* words explain beyond any user turn
   share    = pmi / S_c,  net_share = pmi_net / S_cq
   transfer = pmi / S_p       bits of reply explained per bit you supplied
   bits_per_prompt_token = pmi_net / prompt tokens
 E_{r~q(.|c,p)}[pmi] = E[KL_c], so KL_c is a lower-variance estimate of the same quantity.
+All of these follow wording. They do not measure ideas: see "The rewording test, failed" in README.md.
 
 Backends
   --backend mlx   (Apple silicon) loads weights already on disk with mlx-lm, offline

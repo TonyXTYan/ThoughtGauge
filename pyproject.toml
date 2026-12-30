@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "thoughtgauge"
 version = "0.1.0"
-description = "Estimate how much of an AI-assisted text came from the person: token ratios, surprisal/PMI, compression distance and rate-distortion over prompts."
+description = "A 'words that came from you' meter for writing done with AI: estimates how much of the wording your prompts predict, not whose ideas they are."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "TonyXTYan" }]
