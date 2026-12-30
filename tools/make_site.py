@@ -3,7 +3,7 @@
     python tools/make_site.py            # rewrite them in docs/index.html
     python tools/make_site.py --check    # fail if the page no longer matches what the code gives
 
-The page is one static file with no build step: publish docs/ as it is. The R_M(D) panels in it are a finished
+The page has no build step: publish docs/ as it is. The R_M(D) panels in it are a finished
 figure, drawn from grades that are not in this repository, so this script leaves them alone.
 """
 import argparse

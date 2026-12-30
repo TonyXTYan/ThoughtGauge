@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>ThoughtGauge</title>
-<meta name="claude:search" content="The ThoughtGauge project page. It explains R_M(D), an experimental curve of how much a language model must be told before it can rebuild a paper, with sample curves for eight models and how to run it. It also covers a command that estimates how much of the wording in an AI chat log the prompts predict, and the test that it failed.">
 <meta name="description" content="How much must a language model be told before it can rebuild a paper? An experimental measure, with sample curves, and a gauge for AI chat logs. It measures wording, not ideas.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -100,12 +99,12 @@ i.lead{background:var(--lead)}i.author{background:var(--author)}i.headline{backg
 #curves.find [data-p]:not(.on){opacity:.15}#curves.find path.on:not(.dot){stroke-width:4;opacity:1}
 .plot em{position:absolute;font-style:normal;font-size:12px;line-height:14px;color:var(--soft)}
 .plot .y{right:100%;margin:-7px 6px 0 0}.plot .x{top:100%;margin-top:4px;transform:translateX(-50%)}
-@media(min-width:601px){#out{white-space:pre-wrap}}
+#out{white-space:pre-wrap}
 footer{padding:16px 20px 28px}
 footer p{margin:0}
 @media(max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){section,.pair{grid-template-columns:minmax(0,1fr)}.name{border-right:0;padding-bottom:0}.pair>div+div{border-left:0;border-top:1px solid var(--rule)}.multi{grid-template-columns:repeat(2,minmax(0,1fr))}.derive li{grid-template-columns:20px minmax(0,1fr)}.derive .eg{grid-column:2}}
-@media(max-width:640px){header{padding:16px 12px 0}main{margin:0 12px}footer{padding:16px 12px 28px}nav a{padding:4px 0}}
+@media(max-width:640px){pre,#out{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px;font-size:12.5px}#out{font-size:min(12.5px,2.8vw)}header{padding:16px 12px 0}main{margin:0 12px}footer{padding:16px 12px 28px}nav a{padding:4px 0}}
 @media(max-width:480px){.row{grid-template-columns:minmax(0,1fr);gap:0}.row>span{padding-top:8px}.multi .plot{height:120px}.nohead{display:none}}
 </style>
 <script>try{const c=localStorage.getItem('qmkit-theme');if(c==='dark'||c==='light')document.documentElement.dataset.theme=c}catch{}</script>
@@ -174,9 +173,11 @@ source .venv/bin/activate
 pip install .</pre>
 <p>Check that it works. This uses random answers instead of a model, so the numbers mean nothing:</p>
 <pre>thoughtgauge rmd run examples/sample_paper.md \
-    --out runs/try --decoder mock --judge mock</pre>
+    --out runs/try \
+    --decoder mock --judge mock</pre>
 <p>Then a real paper: an arXiv number, or a <code>.pdf</code>, <code>.tex</code>, <code>.md</code> or <code>.txt</code> file. PDFs also need <code>pip install ".[pdf]"</code>, and the plot <code>".[plot]"</code>.</p>
-<pre>thoughtgauge rmd run 2612.03009 --out runs/first \
+<pre>thoughtgauge rmd run 2612.03009 \
+    --out runs/first \
     --decoder lmstudio:YOUR_MODEL \
     --author anthropic:CLAUDE_MODEL \
     --judge anthropic:CLAUDE_MODEL</pre>
@@ -228,7 +229,8 @@ thoughtgauge share path/to/log.jsonl   # one you choose</pre>
 <p>A local language model usually reads higher than the default gauge and narrows the range. It still follows wording. The first run downloads the model.</p>
 <pre>pip install ".[torch]"
 thoughtgauge share examples/logs \
-    --model Qwen/Qwen3-0.6B-Base --backend torch</pre>
+    --model Qwen/Qwen3-0.6B-Base \
+    --backend torch</pre>
 </div><div>
 <p>The first of those prints this. The range is wide because the sessions are tiny:</p>
 <pre id="out"><!--out-->session    turns  typed words       low     high

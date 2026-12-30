@@ -236,7 +236,7 @@ poor stand-ins.
 
 - [MEASURES.md](MEASURES.md): the other four measures (`ratio`, `ncd`, `ngram`, `pmi`) and `rmd`, how to run
   them, how each one fails, what was checked, and which numbers will expire.
-- [`docs/`](docs/) is the project page, one static file. `python tools/make_site.py` refreshes its numbers, and a push
+- [`docs/`](docs/) is the project page and the figure above. `python tools/make_site.py` refreshes its numbers, and a push
   to `main` that changes it publishes it.
 
 ## Contributing
