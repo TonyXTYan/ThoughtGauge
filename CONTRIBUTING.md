@@ -12,5 +12,3 @@ Thanks for helping. A few ground rules:
 - Model names and defaults expire. Mark them with a month (for example "Dec 2026").
 - Run `pytest -q tests` before opening a pull request. Tests must run without models or network
   (use the `mock` backend and fake LMs).
-- The project page is `docs/index.html`, one static file. If you change a gauge or an example, run
-  `python tools/make_site.py`; a test fails while the page or the README shows old numbers.
