@@ -31,6 +31,11 @@ swap places between D = 0.7 and 0.2.
 - **Compare brief lengths only within one panel.** The length belongs to the model as much as to the paper: a model that
   knows more, or has seen the paper, needs telling less.
 
+**What the figure took.** The rebuilds ran one at a time in LM Studio on an M4 Max Mac: 480 for each model, about 94 hours
+for all eight. The hours are beside each name, for example 10.8 hours for Flint 40B. They come from the time stamps of the
+finished rebuilds, with the long pauses between runs left out. They don't include Claude's part, which ran in the cloud and
+wasn't timed: 20 lists of key points, 140 briefs, and 640 grading calls of six rebuilds each.
+
 Each line is one published arXiv paper: the mean of three rebuilds per length, which are the dots. "The author" is the
 author of ThoughtGauge. Orange bars are 95% intervals from the scatter between rebuilds, cut off at 0%; they leave out
 the choice of brief and the grading. One paper starts at 100 words, because its shorter briefs were wrong.
@@ -91,8 +96,9 @@ It gives a model three jobs:
   sends the paper there.
 
 One paper takes 56 model calls: the key points, 7 briefs, 24 rebuilds and 24 grades. A judge on the Anthropic API grades
-six at a time, which makes 36. Every answer is saved, so a stopped run picks up where it was. PDFs also need
-`pip install ".[pdf]"`, and the plot `".[plot]"`.
+six at a time, which makes 36. On an M4 Max Mac the 24 rebuilds of one paper took from
+about 18 minutes (Nemotron 3 Nano 30B) to an hour and a half (QwQ 32B), before any grading. Every answer is saved, so a
+stopped run picks up where it was. PDFs also need `pip install ".[pdf]"`, and the plot `".[plot]"`.
 
 **Use a new `--out` whenever you change the paper, a model or a setting.** The tool doesn't notice the change and would
 reuse the old answers ([issue 12](https://github.com/TonyXTYan/ThoughtGauge/issues/12)).
